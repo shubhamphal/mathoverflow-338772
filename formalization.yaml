@@ -1,0 +1,238 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-338772"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/mathoverflow_338772.tex resolving MathOverflow Question 338772
+    ("When is being flat a derived invariant?", posed by Mare on August 20,
+    2019, with comment 847636 by Jeremy Rickard on August 21, 2019):
+    for every commutative ring k, k-linear derived invariance of flatness of
+    k-algebras (unbounded, bounded, tilting-complex, or 1-tilting) holds iff
+    the big finitistic flat dimension FFD(k) vanishes; for Noetherian k iff
+    Spec(k) = Ass(k) (and among module-finite algebras iff MaxSpec(k) subseteq
+    Ass(k), i.e., fFD(k) = 0); for domains iff k is a field; for reduced k
+    with finitely generated principal annihilators iff k is von Neumann
+    regular; with four sharp separating rings k_1, k_2, k_3 (refuting
+    sufficiency of the finitely generated fd = 1 criterion), and k_4
+    (separating k-linear from bare ring-theoretic derived invariance).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.RA", "math.AC", "math.CT"]
+  msc2020: ["16E35", "13D05", "18G80", "16D40", "13C11"]
+
+sources:
+  - title: "When Is Flatness over a Commutative Base Ring a Derived Invariant"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_338772.tex"
+    relationship: "other"
+    note: "Complete unconditional classification of commutative rings over which flatness of k-algebras is a k-linear derived invariant, with compact-generator tilting extraction, 3x3 triangular 1-tilting counterexamples, Noetherian, module-finite, domain, and reduced specializations, and four sharp separating rings including refutation of sufficiency of having no finitely generated module of flat dimension 1, formalized in Lean 4 with companion AMS LaTeX paper (paper/mathoverflow_338772.tex, paper/mathoverflow_338772.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "When is being flat a derived invariant?"
+    authors:
+      - "Mare"
+    id: "https://mathoverflow.net/questions/338772"
+    type: "other"
+    location: "MathOverflow question 338772, https://mathoverflow.net/questions/338772 (asked August 20, 2019)"
+    relationship: "background"
+    note: "Poses the open question characterizing commutative rings k over which flatness of associative unital k-algebras is preserved by k-linear derived equivalence, with comment 847636 by Jeremy Rickard (August 21, 2019) noting the necessary condition that k have no finitely generated module of flat dimension 1."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Derived equivalences between matrix subrings and their applications"
+    authors:
+      - "Y. Chen"
+    id: "https://doi.org/10.1016/j.jalgebra.2012.07.024"
+    type: "paper"
+    location: "J. Algebra 370 (2012), 113-132"
+    relationship: "background"
+    note: "Background on derived equivalences between 3x3 triangular matrix subrings."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Morita theory for derived categories"
+    authors:
+      - "J. Rickard"
+    id: "https://doi.org/10.1112/jlms/s2-39.3.436"
+    type: "paper"
+    location: "J. London Math. Soc. (2) 39 (1989), no. 3, 436-456"
+    relationship: "background"
+    note: "Background on tilting complexes and derived equivalences of module categories."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete universe-polymorphic proofs of all twenty-one exported theorems
+    in namespace Mathoverflow338772: quantitative tilting flat-dimension
+    descent, compact-generator tilting extraction, and finite flat-dimension
+    persistence under k-linear derived equivalence; universal 3x3 triangular
+    1-tilting counterexamples and the unconditional seven-way equivalence with
+    big finitistic flat dimension FFD(k) = 0; Noetherian Spec(k) = Ass(k),
+    Artinian, ZMod n, and module-finite MaxSpec(k) subseteq Ass(k) / fFD(k) = 0
+    classifications; total-ring-of-fractions obstruction, domains iff fields,
+    and reduced rings with finitely generated principal annihilators iff von
+    Neumann regular; and explicit separating rings k_1 (Noetherian dim 1), k_3
+    (Noetherian dim 2 refuting sufficiency of no finitely generated module of
+    flat dimension 1), k_2 (reduced non-Noetherian dim 1, non-VNR), and k_4
+    (Artinian K[t]/(t^2) separating k-linear vs bare ring derived invariance,
+    contrasted with ZMod n).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization with Mathlib, kernel and axiom verification, comparator
+        checking, and AMS paper preparation.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified statement fidelity against MathOverflow Question 338772 (Mare,
+    August 20, 2019; comment 847636 by Jeremy Rickard, August 21, 2019),
+    checked zero-sorry and standard-axiom-only compilation under
+    mathlibStandardSet linters at default heartbeat limits, verified
+    Challenge.lean and Solution.lean via comparator with zero tactic blocks in
+    public definitions and theorem signatures, and checked alignment with
+    paper/mathoverflow_338772.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow338772.lean"
+    description: "Complete universe-polymorphic formalization resolving MathOverflow 338772, classifying flat-derived-invariant commutative rings unconditionally and across Noetherian, module-finite, domain, and reduced regimes, and constructing all four separating rings."
+  - path: "Challenge.lean"
+    description: "Statement-only challenge module declaring the nineteen tactic-free public definitions and twenty-one exported target theorems for comparator verification."
+  - path: "Solution.lean"
+    description: "Solution entry point re-exporting Mathoverflow338772 for comparator verification."
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Theorem 1(1) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.tiltingComplex_hasFlatDimLE"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Quantitative flat descent: for any k-flat algebra A and tilting complex T in degrees [a, b] with B k-linearly isomorphic to End_{D(A)}(T), fd_k(B) <= max(b - a, 0)."
+    - source: "Theorem 1(2) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.derivedEquivalent_exists_tiltingComplex"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Compact-generator tilting extraction: every k-linear triangulated equivalence D(A) ~= D(B) admits a bounded tilting complex T over A with B ~= End_{D(A)}(T) k-linearly."
+    - source: "Theorem 1(2) and Proposition 3.5 (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.derivedEquivalent_hasFiniteFlatDim"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Persistence of finite flat dimension: if A is k-flat and DerivedEquivalent k A B holds, then B has finite flat dimension over k."
+    - source: "Theorem 1(3) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.exists_derivedEquivalent_not_flat_of_hasFlatDimOne"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Universal 3x3 triangular 1-tilting counterexample: every k-module M of flat dimension 1 yields k-linearly derived equivalent k-algebras A, B (also bounded and 1-tilting equivalent) with A k-flat and B not k-flat."
+    - source: "Theorem 1(4) (paper/mathoverflow_338772.tex); MathOverflow 338772 (Mare, August 20, 2019)"
+      lean: "Mathoverflow338772.flat_derived_invariant_tfae"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Seven-way unconditional equivalence of IsFlatDerivedInvariant k, IsBoundedFlatDerivedInvariant k, IsTiltingComplexDerivedInvariant k, IsOneTiltingDerivedInvariant k, HasFinitisticFlatDimZero k, no k-module of flat dimension 1, and flatness of the quotient of every injective map between flat k-modules."
+    - source: "Theorem 1(4) (paper/mathoverflow_338772.tex); MathOverflow 338772 (Mare, August 20, 2019)"
+      lean: "Mathoverflow338772.mathoverflow_338772"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Unconditional classification answering MathOverflow 338772: for every commutative ring k, IsFlatDerivedInvariant k holds if and only if HasFinitisticFlatDimZero k (big finitistic flat dimension FFD(k) = 0)."
+    - source: "Theorem 2 (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.noetherian_flat_derived_invariant_iff"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Noetherian classification: for every commutative Noetherian ring k, IsFlatDerivedInvariant k holds if and only if every prime ideal of k belongs to Ass_k(k) (Spec(k) = Ass(k))."
+    - source: "Theorem 2 (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.isFlatDerivedInvariant_of_isArtinianRing"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Every commutative Artinian ring k is flat-derived-invariant."
+    - source: "Theorem 2 (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.zmod_flat_derived_invariant_iff"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "For every natural number n, IsFlatDerivedInvariant (ZMod n) holds if and only if n != 0."
+    - source: "Theorem 3 (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.noetherian_moduleFinite_flat_derived_invariant_iff"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Module-finite Noetherian classification: four-way equivalence of IsModuleFiniteFlatDerivedInvariant k, MaxSpec(k) subseteq Ass(k), HasLittleFinitisticFlatDimZero k (fFD(k) = 0), and absence of finitely generated k-modules of flat dimension 1."
+    - source: "Theorem 4(1) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.isUnit_of_mem_nonZeroDivisors_of_isFlatDerivedInvariant"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Regular-element obstruction: if IsFlatDerivedInvariant k holds, every non-zero-divisor of k is a unit (k equals its total ring of fractions)."
+    - source: "Theorem 4(1) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.domain_flat_derived_invariant_iff_isField"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "For every integral domain k, IsFlatDerivedInvariant k holds if and only if k is a field."
+    - source: "Theorem 4(2) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.isVonNeumannRegularRing_iff_forall_flat"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "A commutative ring k satisfies IsVonNeumannRegularRing k if and only if every k-module is flat."
+    - source: "Theorem 4(2) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.reduced_fgAnnihilators_flat_derived_invariant_iff"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "For every reduced commutative ring k with finitely generated principal annihilators, IsFlatDerivedInvariant k holds if and only if k is von Neumann regular."
+    - source: "Theorem 4(2) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.noetherian_reduced_flat_derived_invariant_iff"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "For every reduced commutative Noetherian ring k, IsFlatDerivedInvariant k holds iff k is von Neumann regular iff k is Artinian (a finite product of fields)."
+    - source: "Theorem 5(1) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.exists_noetherian_dimOne_flat_derived_invariant"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Separating ring k_1 = K[y]_{(y)} ltimes K: over every field K there exists a commutative Noetherian local ring of Krull dimension 1 that is neither Artinian nor reduced nor von Neumann regular and has a module of projective dimension 1, yet satisfies IsFlatDerivedInvariant."
+    - source: "Theorem 5(2) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.exists_noetherian_no_finite_flatDimOne_not_flat_derived_invariant"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Separating ring k_3 = K[y, z]_{(y, z)} ltimes K: over every field K there exists a commutative Noetherian local ring of Krull dimension 2 that is module-finite flat-derived-invariant with fFD(k_3) = 0 and no finitely generated module of flat dimension 1, yet fails IsFlatDerivedInvariant."
+    - source: "Theorem 5(2) (paper/mathoverflow_338772.tex); MathOverflow 338772 (Mare, August 20, 2019; comment 847636 by Jeremy Rickard, August 21, 2019)"
+      lean: "Mathoverflow338772.not_flat_derived_invariant_iff_no_finite_flatDimOne"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Refutation of sufficiency of the finitely generated fd = 1 criterion: it is false that every commutative ring k satisfies IsFlatDerivedInvariant k iff k has no finitely generated module of flat dimension 1."
+    - source: "Theorem 5(3) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.exists_reduced_dimOne_flat_derived_invariant"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Separating ring k_2: over every field K there exists a reduced, non-Noetherian, non-von-Neumann-regular commutative local ring of Krull dimension 1 (without finitely generated principal annihilators) satisfying IsFlatDerivedInvariant."
+    - source: "Theorem 5(4) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.exists_artinian_not_ringFlatDerivedInvariant"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Separating ring k_4 = K[t]/(t^2): over every field K there exists a commutative local Artinian ring satisfying IsFlatDerivedInvariant yet failing bare ring-theoretic IsRingFlatDerivedInvariant."
+    - source: "Theorem 5(4) (paper/mathoverflow_338772.tex)"
+      lean: "Mathoverflow338772.zmod_ringFlatDerivedInvariant_iff"
+      module: "Mathoverflow338772"
+      status: "proved"
+      note: "Automatic linearity over ZMod n: for every natural number n, bare ring-theoretic IsRingFlatDerivedInvariant (ZMod n) holds if and only if n != 0."

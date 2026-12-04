@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow338772.tiltingComplex_hasFlatDimLE",
+    "Mathoverflow338772.derivedEquivalent_exists_tiltingComplex",
+    "Mathoverflow338772.derivedEquivalent_hasFiniteFlatDim",
+    "Mathoverflow338772.exists_derivedEquivalent_not_flat_of_hasFlatDimOne",
+    "Mathoverflow338772.flat_derived_invariant_tfae",
+    "Mathoverflow338772.mathoverflow_338772",
+    "Mathoverflow338772.noetherian_flat_derived_invariant_iff",
+    "Mathoverflow338772.isFlatDerivedInvariant_of_isArtinianRing",
+    "Mathoverflow338772.zmod_flat_derived_invariant_iff",
+    "Mathoverflow338772.noetherian_moduleFinite_flat_derived_invariant_iff",
+    "Mathoverflow338772.isUnit_of_mem_nonZeroDivisors_of_isFlatDerivedInvariant",
+    "Mathoverflow338772.domain_flat_derived_invariant_iff_isField",
+    "Mathoverflow338772.isVonNeumannRegularRing_iff_forall_flat",
+    "Mathoverflow338772.reduced_fgAnnihilators_flat_derived_invariant_iff",
+    "Mathoverflow338772.noetherian_reduced_flat_derived_invariant_iff",
+    "Mathoverflow338772.exists_noetherian_dimOne_flat_derived_invariant",
+    "Mathoverflow338772.exists_noetherian_no_finite_flatDimOne_not_flat_derived_invariant",
+    "Mathoverflow338772.not_flat_derived_invariant_iff_no_finite_flatDimOne",
+    "Mathoverflow338772.exists_reduced_dimOne_flat_derived_invariant",
+    "Mathoverflow338772.exists_artinian_not_ringFlatDerivedInvariant",
+    "Mathoverflow338772.zmod_ringFlatDerivedInvariant_iff"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

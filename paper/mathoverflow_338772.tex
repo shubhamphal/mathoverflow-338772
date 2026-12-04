@@ -1,0 +1,948 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false,pdfauthor={Shubham Milind Phal and Gemini (Google DeepMind)},pdftitle={When Is Flatness over a Commutative Base Ring a Derived Invariant}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+\raggedbottom
+\setlength{\emergencystretch}{2.5em}
+
+\DeclareRobustCommand{\leandecl}[1]{\texttt{#1}}
+
+\title[When Is Flatness a Derived Invariant]{When Is Flatness over a Commutative Base Ring a Derived Invariant}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 16E35, 13D05; Secondary 18G80, 16D40, 13C11}
+\keywords{Derived equivalence, flat algebra, finitistic flat dimension, tilting complex, one-tilting module, triangular matrix algebra, associated prime, Bass ring, von Neumann regular ring, trivial extension}
+
+\begin{document}
+
+\begin{abstract}
+Let $k$ be a commutative ring with identity. We resolve a question posed on MathOverflow by Mare (Question 338772, August 2019), determining the exact class of commutative rings $k$ over which flatness of associative unital $k$-algebras is preserved by $k$-linear derived equivalence. For arbitrary commutative rings $k$, we prove that flatness of $k$-algebras is invariant under $k$-linear triangulated equivalences of unbounded derived categories of right modules if and only if the big finitistic flat dimension $\mathrm{FFD}(k)$ vanishes, meaning that every $k$-module of finite flat dimension is flat, and that this condition is equivalent to invariance under bounded $k$-linear derived equivalence, under endomorphism algebras of bounded tilting complexes, and under endomorphism algebras of classical $1$-tilting modules. On the invariance side, we prove that every two-sided tilting amplitude $[a, b]$ bounds the flat dimension of the derived-equivalent algebra by $b - a$, while every bounded $k$-linear derived equivalence preserves finiteness of flat dimension via small-coproduct projection in the unbounded derived category. On the obstruction side, any $k$-module of flat dimension $1$ produces a $6$-block upper-triangular $k$-algebra pair linked by a $1$-tilting module and a $k$-linear derived equivalence in which one algebra is $k$-flat and the other is not. Specializing this criterion, we prove that a Noetherian ring $k$ is flat-derived-invariant if and only if every prime ideal of $k$ is associated; that flatness among module-finite $k$-algebras over a Noetherian ring $k$ is derived-invariant if and only if every maximal ideal of $k$ is associated, equivalently the little finitistic flat dimension $\mathrm{fFD}(k)$ vanishes; that a domain is flat-derived-invariant if and only if it is a field; and that a reduced ring with finitely generated principal annihilators is flat-derived-invariant if and only if it is von Neumann regular. Four explicit families of rings demonstrate the sharpness and independence of every regime, including a local Noetherian ring showing that the absence of finitely generated $k$-modules of flat dimension $1$ does not suffice for general $k$-algebras, a one-dimensional reduced local non-regular ring with $\mathrm{FFD}(k) = 0$, and an Artinian local ring showing that $k$-linearity of the derived equivalence cannot be omitted. All definitions, theorems, and counterexamples are formalized and mechanically verified in Lean 4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{\texorpdfstring{Introduction}{Introduction}}
+
+\subsection{\texorpdfstring{The problem and historical context}{The problem and historical context}}
+
+Let $k$ be a commutative ring with identity, and let $A$ and $B$ be associative unital $k$-algebras. A recurring theme in derived Morita theory is the transfer of homological properties between $A$ and $B$ along a $k$-linear triangulated equivalence between their module derived categories $\mathsf{D}(\mathrm{Mod}\text{-}A)$ and $\mathsf{D}(\mathrm{Mod}\text{-}B)$, or between their bounded derived categories $\mathsf{D}^{\mathrm{b}}(\mathrm{Mod}\text{-}A)$ and $\mathsf{D}^{\mathrm{b}}(\mathrm{Mod}\text{-}B)$ \cite{Hap88,Kel94,Ric89,Ric91,Xi18,Zim14}. When $k$ is a field, every $k$-algebra is automatically flat over $k$, and Rickard's derived Morita theorem \cite{Ric89,Ric91} supplies two-sided tilting complexes over $k$ that transport Hochschild cohomology, cyclic homology, center, and representation-theoretic invariants cleanly between $A$ and $B$. Over a general commutative ground ring $k$, by contrast, standard lifting theorems for derived equivalences require at least one -- and frequently both -- of $A$ and $B$ to be $k$-flat or $k$-projective in order for derived tensor products and derived morphism complexes over $k$ to behave without base-ring torsion \cite{Kel94,Ric91,Zim14}.
+
+It has been observed in several concrete settings that flatness over $k$ need not be preserved by a $k$-linear derived equivalence. Koenig and Zimmermann \cite{KZ96} noted non-preservation of torsion-free structure in tilting constructions over discrete valuation rings and hereditary orders, Y. Chen \cite{Che12} constructed derived equivalences among matrix subrings that produce base-ring torsion from torsion-free algebras, Zimmermann \cite[Section 6.7.1]{Zim14} and C. Xi \cite{Xi18} highlighted the failure of $k$-projectivity and $k$-flatness to transfer across tilting equivalences over $\mathbb{Z}$, and X.-W. Chen \cite{Che23} again emphasized that derived equivalences need not preserve flatness over a commutative base ring. In August 2019, Mare \cite{Mar19} posed the corresponding classification problem on MathOverflow (Question 338772): for which commutative rings $k$ is it true that whenever $A$ and $B$ are associative unital $k$-algebras with equivalent derived categories (under a $k$-linear triangulated equivalence) and $A$ is flat over $k$, the algebra $B$ must also be flat over $k$. Examples immediately visible from the question include every field, more generally every von Neumann regular commutative ring (over which all modules are flat), and the dual numbers $K[t]/(t^2)$ over a field $K$, whereas $\mathbb{Z}$ fails. In the sole comment on \cite{Mar19} (comment 847636, August 21, 2019), Jeremy Rickard observed as a partial necessary condition that $k$ cannot possess any finitely generated module of flat dimension $1$, which already rules out integral domains that are not fields and positive-depth Noetherian rings, while leaving the general classification and the sufficiency of that condition open.
+
+The homological invariant of $k$ that governs the problem turns out to be the big finitistic flat dimension (also called the big finitistic weak dimension)
+
+\[
+\mathrm{FFD}(k) = \sup\{\mathrm{fd}_k(M) : M \in \mathrm{Mod}\text{-}k,\ \mathrm{fd}_k(M) < \infty\},
+\]
+together with its finitely generated counterpart, the little finitistic flat dimension
+
+\[
+\mathrm{fFD}(k) = \sup\{\mathrm{fd}_k(M) : M \in \mathrm{mod}\text{-}k,\ \mathrm{fd}_k(M) < \infty\},
+\]
+introduced alongside the projective finitistic dimensions $\mathrm{FPD}(k)$ and $\mathrm{fPD}(k)$ in Bass's foundational work \cite{Bas60} and studied extensively in commutative algebra \cite{AB58,Bas62,Cou12,Fox77,Gla89,Laz69,RG71,WKX20,ZX26}. By routine syzygy shifting, $\mathrm{FFD}(k) = 0$ holds if and only if $k$ possesses no (not necessarily finitely generated) module of flat dimension $1$, whereas $\mathrm{fFD}(k) = 0$ holds if and only if $k$ possesses no finitely generated module of flat dimension $1$ -- precisely Jeremy Rickard's necessary condition from \cite{Mar19}. For a commutative Noetherian ring $k$, the classical Auslander--Buchsbaum--Bass--Foxby theory \cite{AB58,Bas62,Fox77} computes $\mathrm{FFD}(k) = \sup_{\mathfrak{p} \in \mathrm{Spec}(k)} \mathrm{depth}(k_{\mathfrak{p}})$ (with Foxby \cite[Theorem 3.2]{Fox77} and Raynaud--Gruson \cite{RG71} relating flat and projective finitistic invariants), while the Auslander--Buchsbaum formula gives $\mathrm{fFD}(k) = \sup_{\mathfrak{m} \in \mathrm{MaxSpec}(k)} \mathrm{depth}(k_{\mathfrak{m}})$. A central phenomenon uncovered below is that $\mathrm{FFD}(k) = 0$ characterizes flat derived invariance among all associative unital $k$-algebras, whereas $\mathrm{fFD}(k) = 0$ characterizes flat derived invariance among module-finite $k$-algebras over a Noetherian base ring $k$, and the two regimes diverge strictly as soon as $k$ is a Noetherian ring with an embedded or non-associated non-maximal prime of positive local depth even though every maximal ideal of $k$ has depth $0$.
+
+\subsection{\texorpdfstring{Conventions and module categories}{Conventions and module categories}}
+
+Throughout this paper, all rings are associative with two-sided identity $1$, ring homomorphisms preserve $1$, and $k$ denotes a commutative ring. A $k$-algebra is a ring $A$ equipped with a central ring homomorphism $\eta_A : k \to Z(A)$. In keeping with the Lean 4 / Mathlib formalization (\leandecl{ModuleCat A}), we work systematically with left $A$-modules; since $A$ is $k$-flat if and only if its opposite ring $A^{\mathrm{op}}$ is $k$-flat, and a $k$-linear equivalence $\mathsf{D}(A\text{-}\mathrm{Mod}) \simeq \mathsf{D}(B\text{-}\mathrm{Mod})$ is the same thing as a $k$-linear equivalence $\mathsf{D}(\mathrm{Mod}\text{-}A^{\mathrm{op}}) \simeq \mathsf{D}(\mathrm{Mod}\text{-}B^{\mathrm{op}})$, all statements hold verbatim for right modules as well. For a fixed universe $u$ with $k, A, B : \mathrm{Type}\ u$, we write $\mathsf{D}(A) = \mathsf{D}(A\text{-}\mathrm{Mod})$ for the unbounded cohomological derived category of left $A$-modules in $\mathrm{Type}\ u$ and $\mathsf{D}^{\mathrm{b}}(A) \subset \mathsf{D}(A)$ for the full triangulated subcategory of complexes with bounded cohomology, i.e., complexes $X$ for which there exists $N \in \mathbb{N}$ such that $H^n(X) = 0$ whenever $|n| > N$. We write $A[0] \in \mathsf{D}(A)$ for the regular left module concentrated in cohomological degree $0$, and for a left $A$-module $T$ we identify $\mathrm{End}_{\mathsf{D}(A)}(T[0])$ with the $k$-module $\mathrm{End}_A(T) = \mathrm{Hom}_A(T, T)$, so that the algebra whose regular left module corresponds to $T$ has multiplication opposite to composition in $\mathrm{End}_A(T)$ (thus $\mathrm{End}_A(A)^{\mathrm{op}} \cong A$ via right multiplication $a \mapsto (x \mapsto xa)$).
+
+Two $k$-algebras $A$ and $B$ are called ($k$-linearly) \emph{derived equivalent} (\leandecl{DerivedEquivalent k A B}) if there exists a $k$-linear triangulated equivalence $\Phi : \mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$, and \emph{bounded derived equivalent} (\leandecl{BoundedDerivedEquivalent k A B}) if there exists a $k$-linear triangulated equivalence $\Phi^{\mathrm{b}} : \mathsf{D}^{\mathrm{b}}(A) \xrightarrow{\sim} \mathsf{D}^{\mathrm{b}}(B)$. We say that $k$ is \emph{flat-derived-invariant} (\leandecl{IsFlatDerivedInvariant k}) if for all $k$-algebras $A, B$, whenever $A$ is $k$-flat and $A, B$ are derived equivalent over $k$, $B$ is $k$-flat; we define \emph{bounded flat-derived-invariant} (\leandecl{IsBoundedFlat\allowbreak DerivedInvariant k}) analogously using bounded derived equivalences, and \emph{module-finite flat-derived-invariant} (\leandecl{Is\allowbreak Module\allowbreak Finite\allowbreak Flat\allowbreak Derived\allowbreak Invariant k}) by restricting $A$ and $B$ to be finitely generated as $k$-modules. Finally, we say that $k$ is \emph{ring flat-derived-invariant} (\leandecl{IsRingFlat\allowbreak DerivedInvariant k}) if $k$-flatness of $A$ transfers to $B$ under arbitrary (not necessarily $k$-linear) triangulated equivalences $\mathsf{D}(A) \simeq \mathsf{D}(B)$.
+
+A cochain complex $T^{\bullet}$ of left $A$-modules is called a \emph{tilting complex} (\leandecl{IsTiltingComplex A T}) if:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $T^{\bullet}$ is strictly bounded: there exist integers $a \le b$ with $T^n = 0$ for all $n < a$ and all $n > b$;
+\item each term $T^n$ is a finitely generated projective left $A$-module;
+\item $T^{\bullet}$ is self-orthogonal: $\mathrm{Hom}_{\mathsf{D}(A)}(T^{\bullet}, T^{\bullet}[n]) = 0$ for every nonzero $n \in \mathbb{Z}$;
+\item $T^{\bullet}$ generates the perfect complexes: for every triangulated subcategory $\mathcal{P} \subseteq \mathsf{D}(A)$ closed under isomorphisms and containing $T^{\bullet}$, we have $A[0] \in \mathcal{P}$.
+\end{enumerate}
+A left $A$-module $T$ is a (classical, finitely presented) \emph{$1$-tilting module} (\leandecl{IsOneTiltingModule A T}) \cite{Hap88,Miy86} if:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $T$ possesses a short exact sequence $0 \to P_1 \to P_0 \to T \to 0$ with $P_0, P_1$ finitely generated projective left $A$-modules;
+\item $\mathrm{Hom}_{\mathsf{D}(A)}(T[0], T[n]) = 0$ for every nonzero $n \in \mathbb{Z}$ (equivalently $\mathrm{Ext}_A^1(T, T) = 0$);
+\item $A$ possesses a short exact coresolution $0 \to A \to T_0 \to T_1 \to 0$ in which $T_0$ and $T_1$ are direct summands of finite direct sums $T^{r_0}$ and $T^{r_1}$.
+\end{enumerate}
+We say that $k$ is \emph{tilting-complex flat-derived-invariant} (\leandecl{IsTiltingComplex\allowbreak DerivedInvariant k}) if for every $k$-flat algebra $A$, every tilting complex $T^{\bullet}$ over $A$, and every $k$-algebra $B$ that is $k$-linearly isomorphic to $\mathrm{End}_{\mathsf{D}(A)}(T^{\bullet})$, the $k$-module $B$ is flat; \emph{one-tilting flat-derived-invariant} (\leandecl{IsOneTilting\allowbreak DerivedInvariant k}) is defined similarly for $1$-tilting left $A$-modules $T$ and $k$-algebras $B$ isomorphic as $k$-modules to $\mathrm{End}_A(T)$. (Notice that since $k$-flatness of $B$ depends only on the underlying $k$-module structure of $B$, it holds for $\mathrm{End}_A(T)^{\mathrm{op}}$ if and only if it holds for $\mathrm{End}_A(T)$.)
+
+\subsection{\texorpdfstring{Statement of main results}{Statement of main results}}
+
+Our first main theorem gives a complete, unconditional characterization of flat derived invariance over an arbitrary commutative ring $k$, together with sharp quantitative control of flat dimension under derived and tilting equivalences.
+
+\begin{mainthm}[{Unconditional classification and flat-dimension bounds}]
+Let $k$ be any commutative ring.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (Tilting amplitude bound; \leandecl{tilting\allowbreak Complex\_\allowbreak hasFlat\allowbreak DimLE}.) If $A$ is a $k$-flat algebra, $T^{\bullet}$ is a bounded complex of finitely generated projective left $A$-modules concentrated in degrees $[a, b]$ with $a \le b$ that satisfies $\mathrm{Hom}_{\mathsf{D}(A)}(T^{\bullet}, T^{\bullet}[n]) = 0$ for all $n \ne 0$, and $B$ is a $k$-module isomorphic to $\mathrm{End}_{\mathsf{D}(A)}(T^{\bullet})$, then $\mathrm{fd}_k(B) \le b - a$.
+\item (Existence of tilting complex and finite flat dimension; \leandecl{derived\allowbreak Equivalent\_\allowbreak exists\_\allowbreak tilting\allowbreak Complex}, \leandecl{derived\allowbreak Equivalent\_\allowbreak hasFinite\allowbreak FlatDim}.) If $A$ and $B$ are $k$-linearly derived equivalent, then there exists a tilting complex $T^{\bullet}$ over $A$ with a $k$-linear isomorphism $B \cong \mathrm{End}_{\mathsf{D}(A)}(T^{\bullet})$; hence if $A$ is $k$-flat, then $\mathrm{fd}_k(B) < \infty$. More generally, if $A$ is $k$-flat and $A, B$ are bounded derived equivalent over $k$, then $\mathrm{fd}_k(B) < \infty$.
+\item (Triangular $1$-tilting counterexample; \leandecl{exists\_\allowbreak derived\allowbreak Equivalent\_\allowbreak not\_\allowbreak flat\_\allowbreak of\_\allowbreak hasFlat\allowbreak DimOne}.) For every $k$-module $M$ with $\mathrm{fd}_k(M) = 1$ (not assumed finitely generated), chosen with a flat resolution $0 \to F_1 \xrightarrow{\iota} F_0 \xrightarrow{\pi} M \to 0$, the $3 \times 3$ upper-triangular bimodule matrix $k$-algebras 
+\[
+A(\iota) = \begin{pmatrix} k & F_1 & F_0 \\ 0 & k & k \\ 0 & 0 & k \end{pmatrix}, \qquad
+  B(\pi) = \begin{pmatrix} k & F_0 & M \\ 0 & k & k \\ 0 & 0 & k \end{pmatrix}
+\]
+ are $k$-linearly derived equivalent (hence also bounded derived equivalent), linked by a classical $1$-tilting left $A(\iota)$-module $T$ with $\mathrm{End}_{A(\iota)}(T)^{\mathrm{op}} \cong B(\pi)$ as $k$-algebras, with $A(\iota)$ flat over $k$ and $B(\pi)$ not flat over $k$ (indeed $\mathrm{fd}_k(B(\pi)) = 1$).
+\item (Seven-way equivalence; \leandecl{flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak tfae}, \leandecl{mathoverflow\_\allowbreak 338772}.) The following seven conditions on $k$ are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item $k$ is flat-derived-invariant (\leandecl{IsFlatDerivedInvariant k});
+\item $k$ is bounded flat-derived-invariant (\leandecl{IsBoundedFlat\allowbreak DerivedInvariant k});
+\item $k$ is tilting-complex flat-derived-invariant (\leandecl{IsTiltingComplex\allowbreak DerivedInvariant k});
+\item $k$ is one-tilting flat-derived-invariant (\leandecl{IsOneTilting\allowbreak DerivedInvariant k});
+\item $\mathrm{FFD}(k) = 0$: every $k$-module of finite flat dimension is flat (\leandecl{HasFinitistic\allowbreak FlatDimZero k});
+\item $k$ possesses no module $M$ with $\mathrm{fd}_k(M) = 1$;
+\item for every injective $k$-linear map $\iota : F_1 \hookrightarrow F_0$ between flat $k$-modules, the cokernel $F_0 / \iota(F_1)$ is flat over $k$.
+\end{enumerate}
+\end{enumerate}
+\end{mainthm}
+
+Because every $1$-tilting module has projective dimension at most $1$, part (1) guarantees $\mathrm{fd}_k(B) \le 1$ for any $1$-tilting partner of a $k$-flat algebra $A$, showing that the bound $\mathrm{fd}_k(B) \le b - a$ is already attained at $b - a = 1$ by the algebras $B(\pi)$ of part (3). Moreover, part (4) reveals that every failure of flat derived invariance -- even for unbounded tilting complexes of arbitrarily large amplitude -- is already witnessed by a classical $1$-tilting module over a triangular matrix algebra of radical cube zero.
+
+Our second and third main theorems give completely explicit prime-spectrum characterizations over commutative Noetherian rings in both the unrestricted and the module-finite regimes.
+
+\begin{mainthm}[{Noetherian classification}]
+For a commutative Noetherian ring $k$, the following conditions are equivalent:
+\begin{itemize}[leftmargin=2em]
+\item[\textup{(i)}] $k$ is flat-derived-invariant;
+\item[\textup{(ii)}] $\mathrm{FFD}(k) = 0$;
+\item[\textup{(iii)}] every prime ideal $\mathfrak{p} \in \mathrm{Spec}(k)$ belongs to $\mathrm{Ass}_k(k)$, i.e., is the annihilator of a nonzero element of $k$;
+\item[\textup{(iv)}] for every $\mathfrak{p} \in \mathrm{Spec}(k)$, the maximal ideal $\mathfrak{p} k_{\mathfrak{p}}$ of the localization $k_{\mathfrak{p}}$ belongs to $\mathrm{Ass}_{k_{\mathfrak{p}}}(k_{\mathfrak{p}})$ (equivalently $\mathrm{depth}(k_{\mathfrak{p}}) = 0$);
+\item[\textup{(v)}] for every $\mathfrak{p} \in \mathrm{Spec}(k)$, every element of $\mathfrak{p} k_{\mathfrak{p}}$ is a zero-divisor in $k_{\mathfrak{p}}$.
+\end{itemize}
+In particular, every commutative Artinian ring is flat-derived-invariant (\leandecl{isFlat\allowbreak Derived\allowbreak Invariant\_\allowbreak of\_\allowbreak isArtinian\allowbreak Ring}), and for every integer $n \ge 0$ the ring $\mathbb{Z}/n\mathbb{Z}$ is flat-derived-invariant if and only if $n \ne 0$ (\leandecl{zmod\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff}).
+\end{mainthm}
+
+Noetherian rings satisfying the equivalent conditions of Theorem 2 are often called \emph{total quotient rings locally} or \emph{rings with $\mathrm{Spec}(k) = \mathrm{Ass}(k)$}; they automatically have finitely many prime ideals (since $\mathrm{Ass}_k(k)$ is finite for Noetherian $k$), every non-minimal prime is embedded, and -- as Theorem 5(1) confirms -- their Krull dimension need not be zero.
+
+\begin{mainthm}[{Module-finite Noetherian classification}]
+For a commutative Noetherian ring $k$, the following conditions are equivalent:
+\begin{itemize}[leftmargin=2em]
+\item[\textup{(i)}] flatness is derived-invariant among module-finite $k$-algebras (\leandecl{Is\allowbreak Module\allowbreak Finite\allowbreak Flat\allowbreak Derived\allowbreak Invariant k});
+\item[\textup{(ii)}] every maximal ideal $\mathfrak{m} \in \mathrm{MaxSpec}(k)$ belongs to $\mathrm{Ass}_k(k)$ (equivalently $\mathrm{depth}(k_{\mathfrak{m}}) = 0$ for all $\mathfrak{m} \in \mathrm{MaxSpec}(k)$);
+\item[\textup{(iii)}] $\mathrm{fFD}(k) = 0$: every finitely generated $k$-module of finite flat dimension is flat (\leandecl{Has\allowbreak Little\allowbreak Finitistic\allowbreak Flat\allowbreak Dim\allowbreak Zero k});
+\item[\textup{(iv)}] $k$ has no finitely generated module $M$ with $\mathrm{fd}_k(M) = 1$.
+\end{itemize}
+\end{mainthm}
+
+Note that in the implication (ii) $\Rightarrow$ (i) of Theorem 3, the source algebra $A$ need not even be module-finite: as long as $A$ is $k$-flat and $B$ is module-finite and bounded derived equivalent to $A$, Theorem 1(2) yields $\mathrm{fd}_k(B) < \infty$, and then (iii) forces $B$ to be $k$-flat. Conversely, when some maximal ideal $\mathfrak{m}$ lies outside $\mathrm{Ass}_k(k)$, prime avoidance against the finite set $\mathrm{Ass}_k(k)$ produces a global non-zero-divisor $r \in \mathfrak{m}$, and applying Theorem 1(3) to $0 \to k \xrightarrow{r} k \to k/(r) \to 0$ produces a free $k$-algebra $A$ of rank $6$ derived equivalent to a module-finite non-flat $k$-algebra $B$ (containing $k/(r)$ as a $k$-module direct summand), without needing to localize at $\mathfrak{m}$.
+
+Our fourth main theorem classifies flat derived invariance for integral domains and for reduced commutative rings satisfying the mild coherence condition that principal annihilators are finitely generated (which encompasses all reduced Noetherian rings, all reduced coherent rings \cite{Gla89}, all domains, and arbitrary finite products thereof).
+
+\begin{mainthm}[{Regular-element obstruction, domains, and reduced rings}]
+Let $k$ be a commutative ring.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (\leandecl{isUnit\_\allowbreak of\_\allowbreak mem\_\allowbreak nonZero\allowbreak Divisors\_\allowbreak of\_\allowbreak isFlat\allowbreak Derived\allowbreak Invariant}, \leandecl{domain\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff\_\allowbreak isField}.) If $k$ is flat-derived-invariant, then $k$ is a total quotient ring: every non-zero-divisor of $k$ is a unit. Consequently, an integral domain $k$ is flat-derived-invariant if and only if $k$ is a field.
+\item (\leandecl{isVonNeumann\allowbreak RegularRing\_\allowbreak iff\_\allowbreak forall\_\allowbreak flat}, \leandecl{reduced\_\allowbreak fg\allowbreak Annihilators\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff}, \leandecl{noetherian\_\allowbreak reduced\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff}.) Suppose $k$ is reduced and every principal annihilator $\mathrm{Ann}_k(a) = \{x \in k : xa = 0\}$ is finitely generated as an ideal of $k$. Then $k$ is flat-derived-invariant if and only if $k$ is von Neumann regular (meaning that for every $a \in k$ there exists $x \in k$ with $a = a^2 x$), equivalently every $k$-module is flat. In particular, a reduced Noetherian ring $k$ is flat-derived-invariant if and only if it is von Neumann regular (a finite product of fields).
+\end{enumerate}
+\end{mainthm}
+
+Our fifth main theorem constructs four explicit separating families (over any field $K$) showing that none of the hypotheses in Theorems 1--4 can be dropped or conflated, and in particular refuting the converse of Jeremy Rickard's comment criterion from \cite{Mar19}.
+
+\begin{mainthm}[{Sharp separating rings and necessity of $k$-linearity}]
+Let $K$ be any field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item (Non-Artinian Noetherian flat-derived-invariant ring; \leandecl{exists\_\allowbreak noetherian\_\allowbreak dimOne\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant}.) Let $R = K[y]_{(y)}$ be the localized polynomial discrete valuation ring over $K$ with residue field $K = R/(y)$. The trivial extension $k_1 = R \ltimes K$ (isomorphic to $K[x, y]_{(x, y)} / (x^2, xy)$, with $x = (0, 1)$) is a one-dimensional local Noetherian ring whose prime spectrum satisfies $\mathrm{Spec}(k_1) = \mathrm{Ass}(k_1) = \{(x), (x, y)\}$, so $k_1$ is flat-derived-invariant and not Artinian, yet $k_1$ possesses a module of projective dimension $1$ (namely the fraction field $K(y)$ of $R$, viewed as a $k_1$-module via the projection $k_1 \to R$; thus $\mathrm{FPD}(k_1) \ge 1$ while $\mathrm{FFD}(k_1) = 0$).
+\item (Disproof of sufficiency of $\mathrm{fFD}(k) = 0$; see Table 4.) The two-dimensional local Noetherian ring $k_3 = K[y, z]_{(y, z)} \ltimes K$ (the trivial extension of $R = K[y, z]_{(y, z)}$ by its residue field $K = R / (y, z)$, isomorphic to $K[x, y, z]_{(x, y, z)} / (x^2, xy, xz)$) has maximal ideal $\mathfrak{m}_3 \in \mathrm{Ass}(k_3)$, so $k_3$ is module-finite flat-derived-invariant and has no finitely generated module of flat dimension $1$ ($\mathrm{fFD}(k_3) = 0$), yet the non-maximal prime $\mathfrak{p} = (x, y)$ satisfies $\mathfrak{p} \notin \mathrm{Ass}(k_3)$ (with $(k_3)_{\mathfrak{p}} \cong K(z)[y]_{(y)}$ a discrete valuation ring), so $\mathrm{FFD}(k_3) \ge 1$ and $k_3$ is not flat-derived-invariant.
+\item (Reduced non-von-Neumann-regular flat-derived-invariant ring; \leandecl{exists\_\allowbreak reduced\_\allowbreak dimOne\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant}.) The commutative local ring $k_2 = (K[x_0, x_1, x_2, \ldots] / (x_i x_j : i \ne j))_{\mathfrak{m}_0}$, obtained by localizing the infinite orthogonal bouquet $B_K = K[x_0, x_1, x_2, \ldots] / (x_i x_j : i \ne j)$ of polynomial rays over $K$ at its augmentation ideal $\mathfrak{m}_0 = (x_0, x_1, x_2, \ldots)$, is reduced, not Noetherian, not von Neumann regular, has Krull dimension $1$ and infinitely generated principal annihilators $\mathrm{Ann}_{k_2}(x_i) = (x_j : j \ne i)$, and yet is flat-derived-invariant ($\mathrm{FFD}(k_2) = 0$).
+\item (Necessity of $k$-linearity: see \leandecl{exists\_\allowbreak artinian\_\allowbreak not\_\allowbreak ring\allowbreak Flat\allowbreak Derived\allowbreak Invariant}, \leandecl{zmod\_\allowbreak ring\allowbreak Flat\allowbreak Derived\allowbreak Invariant\_\allowbreak iff}.) The commutative local Artinian ring $k_4 = K[t]/(t^2)$ is flat-derived-invariant, yet is not ring flat-derived-invariant: taking $A$ to be $k_4$ as a $k_4$-algebra via the identity map and $B$ to be $k_4$ as a $k_4$-algebra via the augmentation-section composite $a + bt \mapsto a \mapsto a + 0t$, the rings $A$ and $B$ are identical (hence $\mathsf{D}(A) \simeq \mathsf{D}(B)$ as triangulated categories), $A$ is free of rank $1$ over $k_4$, and $B$ is not flat over $k_4$. By contrast, for every $n \ge 0$, the ring $\mathbb{Z}/n\mathbb{Z}$ is ring flat-derived-invariant if and only if $n \ne 0$, because every additive functor between $(\mathbb{Z}/n\mathbb{Z})$-linear categories is automatically $(\mathbb{Z}/n\mathbb{Z})$-linear.
+\end{enumerate}
+\end{mainthm}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the classification of flat derived invariance across all regimes and the rings that separate them.}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}p{1.8in}>{\raggedright\arraybackslash}p{2.25in}@{}}
+\toprule
+Regime / Base-ring class & Necessary and sufficient condition & Separating example \\
+\midrule
+Arbitrary commutative ring $k$ & $\mathrm{FFD}(k) = 0$ & $k_1, k_2$ (yes); $k_3, \mathbb{Z}$ (no) \\
+Bounded / tilting / $1$-tilting over $k$ & $\mathrm{FFD}(k) = 0$ & Same as unbounded (Theorem 1) \\
+Noetherian $k$, all $k$-algebras & $\mathrm{Spec}(k) = \mathrm{Ass}(k)$ & $k_1$ (yes, $\dim = 1$); $k_3$ (no) \\
+Noetherian $k$, module-finite algebras & $\mathrm{MaxSpec}(k) \subseteq \mathrm{Ass}(k)$ & $k_3$ (yes here, no in general) \\
+Integral domain $k$ & $k$ is a field & $\mathbb{Z}, K[y]$ (no); $K$ (yes) \\
+Reduced $k$, f.g.\ principal annihilators & $k$ is von Neumann regular & $k_2$ (drops f.g.\ annihilators) \\
+Artinian $k$, $k$-linear vs.\ bare ring & Always yes ($k$-lin.); fails (bare) & $k_4 = K[t]/(t^2)$ vs.\ $\mathbb{Z}/n\mathbb{Z}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Properties of the separating rings from Theorems 2 and 5.}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Ring & Noeth. & Red. & $\dim$ & vNR & $\mathrm{fFD}=0$ & $\mathrm{FFD}=0$ & FDI & Ring-FDI \\
+\midrule
+$k_1 = K[y]_{(y)} \ltimes K$ & yes & no & $1$ & no & yes & yes & yes & no \\
+$k_2 = (K[x_i]/(x_i x_j)_{i\ne j})_{(x_i)}$ & no & yes & $1$ & no & yes & yes & yes & -- \\
+$k_3 = K[y,z]_{(y,z)} \ltimes K$ & yes & no & $2$ & no & yes & no & no & no \\
+$k_4 = K[t]/(t^2)$ & yes & no & $0$ & no & yes & yes & yes & no \\
+$\mathbb{Z}/n\mathbb{Z}$ ($n \ge 2$, $p^2 \mid n$) & yes & no & $0$ & no & yes & yes & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{\texorpdfstring{Architecture of the proofs and formalization highlights}{Architecture of the proofs and formalization highlights}}
+
+A notable feature of the arguments below is that they operate entirely from first principles on the genuine unbounded and bounded derived categories $\mathsf{D}(A)$ and $\mathsf{D}^{\mathrm{b}}(A)$, without invoking DG-category enhancements, derived tensor products of unbounded complexes, or external derived Morita black boxes. Four technical design choices make both the paper and the Lean formalization completely self-contained and constructive up to standard classical logic:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item \emph{Direct compact-object tilting extraction and quantitative flat descent (Sections 2--3).} Given a $k$-linear triangulated equivalence $\Phi : \mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$, the object $X = \Phi^{-1}(B[0])$ is compact, self-orthogonal, and generates the thick subcategory containing $A[0]$. Using inductive free resolutions of truncated complexes and an explicit mapping-cone retraction-splitting induction (adding a complementary summand to make a top-degree boundary surjective and then applying good truncation), we prove that every retract in $\mathsf{D}(A)$ of a bounded finite free complex is isomorphic to a strictly bounded complex $T^{\bullet}$ of finitely generated projective left $A$-modules. Computing $\mathrm{End}_{\mathsf{D}(A)}(T^{\bullet})$ as $H^0$ of the total endomorphism complex $E^m = \prod_{p \in \mathbb{Z}} \mathrm{Hom}_A(T^p, T^{p+m})$, which is concentrated in $[-(b-a), b-a]$ with flat terms over $k$, right-to-left syzygy shifting from $b - a$ down to $0$ together with acyclicity in positive degrees yields $\mathrm{fd}_k(B) \le b - a$.
+\item \emph{Bounded derived equivalence via small-coproduct testing in $\mathsf{D}(A)$ (Section 3.3).} A bounded equivalence $\Phi^{\mathrm{b}} : \mathsf{D}^{\mathrm{b}}(A) \xrightarrow{\sim} \mathsf{D}^{\mathrm{b}}(B)$ does not a priori interact with arbitrary coproducts in $\mathsf{D}(A)$. However, whenever a family $\{K_i\}_{i \in I}$ of complexes in $\mathsf{D}^{\mathrm{b}}(A)$ is uniformly cohomologically bounded (for instance, shifts of modules in a fixed degree), its coproduct in $\mathsf{D}(A)$ lies in $\mathsf{D}^{\mathrm{b}}(A)$ and remains a coproduct inside $\mathsf{D}^{\mathrm{b}}(A)$, so $\Phi^{\mathrm{b}}$ preserves it. We prove that the resulting single-degree compactness condition on $X = (\Phi^{\mathrm{b}})^{-1}(B[0])$, combined with bounded cohomology, still suffices to force $X$ into the thick subcategory generated by $A[0]$, hence to replace $X$ by a bounded finite projective tilting complex and yield $\mathrm{fd}_k(B) < \infty$. (In parallel, we also note the product-vanishing extraction of a uniform flat-dimension bound whenever every term has flat dimension finite.)
+\item \emph{Explicit two-term natural-transformation cone functor for the triangular tilting pair (Section 4).} To prove that $A(\iota)$ and $B(\pi)$ are $k$-linearly derived equivalent without needing general derived tensor products $\mathbf{R}\mathrm{Hom}$ or $-\otimes_B^{\mathbf{L}} T$, we construct a $k$-linear morphism $\delta : G_1 \to G_0$ between two \emph{exact}, \emph{coproduct-preserving} additive functors $G_1, G_0 : B(\pi)\text{-}\mathrm{Mod} \to A(\iota)\text{-}\mathrm{Mod}$ built from the orthogonal idempotents $e_1, e_2, e_3 \in B(\pi)$: 
+\[
+G_1(N) = e_3 N, \qquad G_0(N) = e_1 N \oplus e_2 N \oplus e_2 N, \qquad
+  \delta_N(z) = (0, e_{23} z, 0).
+\]
+ The associated total cochain functor $\Psi = \mathrm{Cone}(\delta) : \mathrm{Ch}(B(\pi)) \to \mathrm{Ch}(A(\iota))$, given in degree $n$ by $G_1(Y^{n+1}) \oplus G_0(Y^n)$ with twisted differential, preserves mapping cones, shifts, homotopies, quasi-isomorphisms, and arbitrary coproducts, and therefore descends directly by the universal property of localization to a coproduct-preserving $k$-linear triangulated functor $\Psi_{\mathsf{D}} : \mathsf{D}(B(\pi)) \to \mathsf{D}(A(\iota))$ sending $B(\pi)[0]$ isomorphically to $T[0]$. A general Beilinson--Rickard--Keller devissage lemma (using Milnor coproduct-shift triangles to exhaust $\mathsf{D}(B(\pi))$ from $B(\pi)[0]$) shows that $\Psi_{\mathsf{D}}$ is an equivalence, whose quasi-inverse gives the required $k$-linear triangulated equivalence $\mathsf{D}(A(\iota)) \xrightarrow{\sim} \mathsf{D}(B(\pi))$.
+\item \emph{Constructive trivial-extension and infinite-bouquet models (Sections 5--7).} The separating rings $k_1, k_3, k_4$ are constructed uniformly via the trivial extension $R \ltimes M$ (especially $R \ltimes (R/\mathfrak{m})$ for a regular local ring $(R, \mathfrak{m})$), while $k_2 = (B_K)_{\mathfrak{m}_0}$ is constructed as the localization at the augmentation ideal $\mathfrak{m}_0 = (x_i : i \in \mathbb{N})$ of the infinite orthogonal bouquet $B_K$, given in direct normal form $K \oplus \bigoplus_{i \in \mathbb{N}} x_i K[x_i]$ to make the orthogonal-ray decomposition immediate and avoid multivariable polynomial quotient overhead. To prove $\mathrm{FFD}(k_2) = 0$ -- including for arbitrary infinitely generated modules -- we combine Lazard's equational criterion for flatness with a support-filtration and monomial-degree comparison showing that for \emph{every} proper finitely generated ideal $I \subsetneq k_2$ (not just principal or monomial ideals), the quotient $k_2 / I$ cannot even have flat dimension $1$: tensoring any flat presentation of $k_2 / I$ with a fresh variable $x_N$ outside the finite variable support of the generators of $I$ forces $I = 0$.
+\end{enumerate}
+\section{\texorpdfstring{Flat Dimension, Dimension Shifting, and Finitistic Flat Dimension Zero}{Flat Dimension, Dimension Shifting, and Finitistic Flat Dimension Zero}}
+
+We formulate flat dimension inductively via short exact sequences, avoiding any dependence on a separate $\mathrm{Tor}$-functor interface while keeping exact equivalence with $\mathrm{Tor}$ vanishing \cite{Laz69,Gla89}.
+
+\begin{definition}
+For a commutative ring $k$ and a $k$-module $M$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $\mathrm{fd}_k(M) \le 0$ means that $M$ is $k$-flat (\leandecl{Module.Flat k M}).
+\item For $d \ge 0$, $\mathrm{fd}_k(M) \le d + 1$ means that there exists a short exact sequence of $k$-modules $0 \to K \xrightarrow{\iota} F_0 \xrightarrow{\pi} M \to 0$ with $F_0$ flat over $k$ and $\mathrm{fd}_k(K) \le d$.
+\item $M$ has \emph{finite flat dimension} (\leandecl{HasFiniteFlatDim k M}) if there exists $d \in \mathbb{N}$ with $\mathrm{fd}_k(M) \le d$.
+\item $M$ has \emph{flat dimension $1$} (\leandecl{HasFlatDimOne k M}) if $M$ is not $k$-flat and $\mathrm{fd}_k(M) \le 1$, i.e., there exists a short exact sequence $0 \to F_1 \xrightarrow{\iota} F_0 \xrightarrow{\pi} M \to 0$ with $F_0$ and $F_1$ flat over $k$.
+\item $k$ has \emph{big finitistic flat dimension zero} (\leandecl{HasFinitistic\allowbreak FlatDimZero k}, written $\mathrm{FFD}(k) = 0$) if every $k$-module of finite flat dimension is flat, and \emph{little finitistic flat dimension zero} (\leandecl{Has\allowbreak Little\allowbreak Finitistic\allowbreak Flat\allowbreak Dim\allowbreak Zero k}, written $\mathrm{fFD}(k) = 0$) if every finitely generated $k$-module of finite flat dimension is flat.
+\end{enumerate}
+\end{definition}
+
+Clearly $\mathrm{fd}_k(M) \le d$ implies $\mathrm{fd}_k(M) \le d + 1$ (using $0 \to 0 \to M \to M \to 0$ at $d = 0$ and induction thereafter). The essential foundational tool is dimension shifting along arbitrary flat covers, together with its application to bounded flat cochain complexes.
+
+\begin{lemma}[{Flat short exact sequences and flat Schanuel shifting}]
+Let $0 \to K \xrightarrow{i} G \xrightarrow{p} M \to 0$ be a short exact sequence of $k$-modules with $G$ flat over $k$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item If $M$ is $k$-flat, then for every $k$-module $Q$ the map $i \otimes_k \mathrm{id}_Q : K \otimes_k Q \to G \otimes_k Q$ is injective, and $K$ is $k$-flat.
+\item If $K$ and $M$ are both $k$-flat (without assuming $G$ flat), then $G$ is $k$-flat.
+\item (Dimension shifting.) For every $d \in \mathbb{N}$, if $\mathrm{fd}_k(M) \le d + 1$ and $G$ is $k$-flat, then $\mathrm{fd}_k(K) \le d$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Choose a free presentation $0 \to R \xrightarrow{j} F \xrightarrow{\pi} Q \to 0$, with $F = k^{(Q)}$ free and hence flat. Given $u \in K \otimes_k Q$ with $(i \otimes \mathrm{id}_Q)(u) = 0$, surjectivity of $\mathrm{id}_K \otimes \pi$ supplies $v \in K \otimes_k F$ sending to $u$. In the commutative diagram obtained by tensoring $0 \to K \to G \to M \to 0$ with $0 \to R \to F \to Q \to 0$, we have $(\mathrm{id}_G \otimes \pi)((i \otimes \mathrm{id}_F)(v)) = (i \otimes \mathrm{id}_Q)(u) = 0$, so exactness of $G \otimes_k R \to G \otimes_k F \to G \otimes_k Q \to 0$ gives $w \in G \otimes_k R$ with $(\mathrm{id}_G \otimes j)(w) = (i \otimes \mathrm{id}_F)(v)$. Then $(\mathrm{id}_M \otimes j)((p \otimes \mathrm{id}_R)(w)) = (p \otimes \mathrm{id}_F)((i \otimes \mathrm{id}_F)(v)) = 0$. Since $M$ is flat and $j$ is injective, $\mathrm{id}_M \otimes j$ is injective, so $(p \otimes \mathrm{id}_R)(w) = 0$, giving $t \in K \otimes_k R$ with $(i \otimes \mathrm{id}_R)(t) = w$. Because $F$ is flat and $i$ is injective, $i \otimes \mathrm{id}_F$ is injective, and comparing images in $G \otimes_k F$ shows $(\mathrm{id}_K \otimes j)(t) = v$, whence $u = (\mathrm{id}_K \otimes \pi)(v) = 0$. Now for any ideal $I \subseteq k$ and any $z \in I \otimes_k K$ killed by the inclusion $I \otimes_k K \to k \otimes_k K$, its image in $I \otimes_k G$ is killed by $I \otimes_k G \to k \otimes_k G$ (hence vanishes because $G$ is flat), and injectivity of $I \otimes_k K \to I \otimes_k G$ (using commutativity of $\otimes_k$) forces $z = 0$. Thus $K$ is flat.
+
+(2) For any ideal $I \subseteq k$ and $u \in I \otimes_k G$ lying in the kernel of $I \otimes_k G \to G$, its image in $I \otimes_k M$ lies in the kernel of $I \otimes_k M \to M$ and therefore vanishes by flatness of $M$. Right exactness of $I \otimes_k -$ produces $v \in I \otimes_k K$ mapping to $u$; since $K \otimes_k k \to G \otimes_k k$ is injective, the image of $v$ in $k \otimes_k K$ vanishes, and flatness of $K$ gives $v = 0$, hence $u = 0$.
+
+(3) We induct on $d$. Suppose $\mathrm{fd}_k(M) \le d + 1$, witnessed by a short exact sequence $0 \to F_1 \xrightarrow{\iota} F_0 \xrightarrow{\pi} M \to 0$ with $F_0$ flat and $\mathrm{fd}_k(F_1) \le d$. Form the pullback $E = \{(f_0, g) \in F_0 \times G : \pi(f_0) = p(g)\}$. Its two coordinate projections yield short exact sequences
+
+\[
+0 \to F_1 \xrightarrow{\alpha} E \xrightarrow{\beta} G \to 0 \qquad \text{and} \qquad
+0 \to K \xrightarrow{\alpha'} E \xrightarrow{\beta'} F_0 \to 0.
+\]
+When $d = 0$, $F_1$ is flat, so $E$ is flat by (2) applied to the first sequence, and then $K$ is flat by (1) applied to the second sequence. When $d = d' + 1$, choose the free cover $q_E : k^{(E)} \twoheadrightarrow E$ with kernel $J = \ker(q_E)$, and set $H = \ker(\beta \circ q_E) \subseteq k^{(E)}$. Since $k^{(E)}$ and $G$ are flat and $\beta \circ q_E$ is surjective, $H$ is flat by (1). Moreover, $q_E$ restricts to a surjection $p_H : H \twoheadrightarrow F_1$ (via $\alpha^{-1} \circ q_E|_H$) with kernel $J$, giving a short exact sequence $0 \to J \to H \to F_1 \to 0$ with $H$ flat and $\mathrm{fd}_k(F_1) \le d' + 1$. By the induction hypothesis, $\mathrm{fd}_k(J) \le d'$, so $0 \to J \to k^{(E)} \to E \to 0$ shows $\mathrm{fd}_k(E) \le d' + 1$. Since $0 \to K \to E \to F_0 \to 0$ has $F_0$ flat, a second free cover $q'_E : k^{(E)} \twoheadrightarrow E$ yields $H' = \ker(\beta' \circ q'_E)$ flat with a short exact sequence $0 \to \ker(q'_E) \to H' \to K \to 0$; by the induction hypothesis applied to $0 \to \ker(q'_E) \to k^{(E)} \to E \to 0$, we have $\mathrm{fd}_k(\ker(q'_E)) \le d'$, and therefore $\mathrm{fd}_k(K) \le d' + 1 = d$.
+\end{proof}
+
+\begin{proposition}[{Flat-dimension bound for degree-zero cohomology}]
+Let $(E^{\bullet}, d^{\bullet})$ be a cochain complex of flat $k$-modules supported in degrees $[-N_1, N_2]$ for integers $N_1, N_2 \ge 0$ (meaning $E^n = 0$ whenever $n < -N_1$ or $n > N_2$). If $H^n(E^{\bullet}) = 0$ for every nonzero $n \in \mathbb{Z}$, then $\mathrm{fd}_k(H^0(E^{\bullet})) \le N_1$.
+\end{proposition}
+
+\begin{proof}
+Write $Z^n = \ker(d^n : E^n \to E^{n+1})$ and $B^n = \mathrm{im}(d^{n-1} : E^{n-1} \to E^n)$. First, we prove by downward induction on $r \in \{0, 1, \ldots, N_2\}$ that $Z^{N_2 - r}$ is $k$-flat. At $r = 0$, $E^{N_2 + 1} = 0$, so $Z^{N_2} = E^{N_2}$ is $k$-flat. For the step from $r$ to $r + 1$ with $r + 1 \le N_2$, set $m = N_2 - (r + 1) \ge 0$. Since $m + 1 \ge 1$, the hypothesis $H^{m+1}(E^{\bullet}) = 0$ yields $B^{m+1} = Z^{m+1}$, so $d^m$ induces a short exact sequence $0 \to Z^m \hookrightarrow E^m \to Z^{m+1} \to 0$ with $E^m$ flat and $Z^{m+1}$ flat by the induction hypothesis; hence $Z^m$ is flat by Lemma 2.2(1). Taking $r = N_2$ shows that $Z^0$ is $k$-flat.
+
+Now consider $B^0 \subseteq Z^0$ with quotient $H^0(E^{\bullet}) = Z^0 / B^0$. If $N_1 = 0$, then $E^{-1} = 0$, so $B^0 = 0$ and $H^0(E^{\bullet}) \cong Z^0$ is $k$-flat. If $N_1 \ge 1$, we prove by induction on $s \in \{0, 1, \ldots, N_1 - 1\}$ that $\mathrm{fd}_k(B^{-N_1 + 1 + s}) \le s$. At $s = 0$, $E^{-N_1 - 1} = 0$ and $H^{-N_1}(E^{\bullet}) = 0$ (as $-N_1 \le -1$) give $Z^{-N_1} = B^{-N_1} = 0$, so $d^{-N_1} : E^{-N_1} \to B^{-N_1 + 1}$ is a $k$-linear isomorphism and $B^{-N_1 + 1}$ is flat. For the step from $s$ to $s + 1$ with $s + 1 \le N_1 - 1$, put $m = -N_1 + 1 + s \le -1$; then $H^m(E^{\bullet}) = 0$ yields $Z^m = B^m$, giving a short exact sequence $0 \to B^m \hookrightarrow E^m \to B^{m+1} \to 0$ with $E^m$ flat and $\mathrm{fd}_k(B^m) \le s$, whence $\mathrm{fd}_k(B^{m+1}) \le s + 1$. Setting $s = N_1 - 1$ gives $\mathrm{fd}_k(B^0) \le N_1 - 1$, and the short exact sequence $0 \to B^0 \hookrightarrow Z^0 \to H^0(E^{\bullet}) \to 0$ with $Z^0$ flat yields $\mathrm{fd}_k(H^0(E^{\bullet})) \le N_1$.
+\end{proof}
+
+\begin{corollary}[{Reduction of $\mathrm{FFD}(k) = 0$ to flat dimension $1$}]
+For any commutative ring $k$, the following are equivalent:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $\mathrm{FFD}(k) = 0$;
+\item there exists no $k$-module $M$ with $\mathrm{fd}_k(M) = 1$;
+\item for every injective $k$-linear map $\iota : F_1 \hookrightarrow F_0$ between flat $k$-modules, the quotient $F_0 / \iota(F_1)$ is $k$-flat.
+\end{enumerate}
+If in addition $k$ is Noetherian, then $\mathrm{fFD}(k) = 0$ holds if and only if there exists no finitely generated $k$-module $M$ with $\mathrm{fd}_k(M) = 1$.
+\end{corollary}
+
+\begin{proof}
+Clearly (1) $\Rightarrow$ (2), and (2) $\Leftrightarrow$ (3) via the short exact sequence $0 \to F_1 \xrightarrow{\iota} F_0 \to F_0 / \iota(F_1) \to 0$ and the isomorphism $M \cong F_0 / \iota(F_1)$ for any short exact sequence $0 \to F_1 \to F_0 \to M \to 0$. Assuming (2), induction on $d \ge 0$ shows that $\mathrm{fd}_k(M) \le d$ implies $M$ is flat: for $d + 1$, in any short exact sequence $0 \to K \to F_0 \to M \to 0$ with $F_0$ flat and $\mathrm{fd}_k(K) \le d$, the module $K$ is flat by induction, so $\mathrm{fd}_k(M) \le 1$, and (2) forces $M$ to be flat. Over a Noetherian ring $k$ with no finitely generated module of flat dimension $1$, the same induction proves that every finitely generated module $M$ with $\mathrm{fd}_k(M) \le d$ is flat: at step $d + 1$, choose a finite free presentation $0 \to K \to k^r \to M \to 0$, note that $K$ is finitely generated (as $k$ is Noetherian) and satisfies $\mathrm{fd}_k(K) \le d$ by Lemma 2.2(3), conclude that $K$ is flat by induction, and deduce that $M$ is flat.
+\end{proof}
+
+\section{\texorpdfstring{Tilting Complexes, Flat Descent, and Compact-Object Extraction}{Tilting Complexes, Flat Descent, and Compact-Object Extraction}}
+
+\subsection{\texorpdfstring{Quantitative flat descent from tilting complexes}{Quantitative flat descent from tilting complexes}}
+
+Recall that a left $A$-module $P$ is finitely generated and projective if and only if there exist $r \in \mathbb{N}$ and $A$-linear maps $i : P \to A^r$ and $p : A^r \to P$ with $p \circ i = \mathrm{id}_P$.
+
+\begin{lemma}[{Flatness of morphism modules}]
+Let $A$ be a $k$-flat algebra and let $P, P'$ be finitely generated projective left $A$-modules. Then $\mathrm{Hom}_A(P, P')$, equipped with its canonical $k$-module structure from $k \to Z(A)$, is flat over $k$.
+\end{lemma}
+
+\begin{proof}
+Split embeddings $P \hookrightarrow A^r$ and $P' \hookrightarrow A^s$ exhibit $\mathrm{Hom}_A(P, P')$ as a $k$-linear direct summand of $\mathrm{Hom}_A(A^r, A^s) \cong A^{rs}$. Since $A$ is $k$-flat, the finite direct sum $A^{rs}$ is $k$-flat, and every direct summand of a flat $k$-module is $k$-flat.
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 1(1)}]
+Let $A$ be $k$-flat, let $T^{\bullet}$ be a cochain complex of finitely generated projective left $A$-modules with $T^n = 0$ for all $n < a$ and all $n > b$ ($a \le b$), and assume $\mathrm{Hom}_{\mathsf{D}(A)}(T^{\bullet}, T^{\bullet}[n]) = 0$ for every $n \ne 0$. Being bounded above with projective terms, $T^{\bullet}$ is $K$-projective, so the localization functor $Q : \mathrm{Ch}(A) \to \mathsf{D}(A)$ induces a $k$-linear isomorphism $\mathrm{Hom}_{\mathsf{K}(A)}(T^{\bullet}, T^{\bullet}[n]) \xrightarrow{\sim} \mathrm{Hom}_{\mathsf{D}(A)}(T^{\bullet}, T^{\bullet}[n])$ for every $n \in \mathbb{Z}$, where $\mathsf{K}(A)$ is the homotopy category of $\mathrm{Ch}(A)$.
+
+Put $N = b - a \ge 0$ and form the endomorphism cochain complex $(E^{\bullet}, \partial^{\bullet})$ of $k$-modules with
+
+\[
+E^n = \prod_{p = a}^{b} \mathrm{Hom}_A(T^p, T^{p+n}), \qquad
+(\partial^n f)_p = d_T^{p+n} \circ f_p - (-1)^n f_{p+1} \circ d_T^p.
+\]
+Direct calculation gives $\partial^{n+1} \circ \partial^n = 0$. Each $E^n$ is a finite product of $k$-flat modules (Lemma 3.1) and is therefore $k$-flat; for $|n| > N$, every $p \in [a, b]$ has $p + n \notin [a, b]$, whence $T^{p+n} = 0$ and $E^n = 0$. By definition of the homotopy category and the shift differential, $H^n(E^{\bullet}) \cong \mathrm{Hom}_{\mathsf{K}(A)}(T^{\bullet}, T^{\bullet}[n]) \cong \mathrm{Hom}_{\mathsf{D}(A)}(T^{\bullet}, T^{\bullet}[n])$ as $k$-modules for every $n \in \mathbb{Z}$. Hence $H^n(E^{\bullet}) = 0$ for all $n \ne 0$ and $H^0(E^{\bullet}) \cong \mathrm{End}_{\mathsf{D}(A)}(T^{\bullet}) \cong B$. Proposition 2.3 applied with $N_1 = N_2 = N = b - a$ yields $\mathrm{fd}_k(B) = \mathrm{fd}_k(H^0(E^{\bullet})) \le b - a$.
+\end{proof}
+
+\begin{corollary}[{Flat-dimension bound for $1$-tilting modules}]
+If $A$ is a $k$-flat algebra, $T$ is a $1$-tilting left $A$-module, and $B \cong \mathrm{End}_A(T)$ as $k$-modules, then $\mathrm{fd}_k(B) \le 1$.
+\end{corollary}
+
+\begin{proof}
+Given a short exact sequence $0 \to P_1 \xrightarrow{\iota} P_0 \xrightarrow{\pi} T \to 0$ with $P_0, P_1$ finitely generated projective over $A$, the two-term complex $C^{\bullet} = (P_1 \xrightarrow{\iota} P_0)$ in degrees $[-1, 0]$ is quasi-isomorphic via $\pi$ to $T[0]$, hence satisfies $\mathrm{Hom}_{\mathsf{D}(A)}(C^{\bullet}, C^{\bullet}[n]) = 0$ for all $n \ne 0$ and $\mathrm{End}_{\mathsf{D}(A)}(C^{\bullet}) \cong \mathrm{End}_{\mathsf{D}(A)}(T[0]) \cong \mathrm{End}_A(T) \cong B$ as $k$-modules. Theorem 1(1) with $[a, b] = [-1, 0]$ gives $\mathrm{fd}_k(B) \le 1$.
+\end{proof}
+
+\subsection{\texorpdfstring{Compact objects, bounded projective replacement, and tilting extraction}{Compact objects, bounded projective replacement, and tilting extraction}}
+
+We now establish Theorem 1(2) for unbounded derived equivalences. Recall that an object $X \in \mathsf{D}(A)$ is \emph{compact} if for every family $\{Y_i\}_{i \in I}$ of objects in $\mathsf{D}(A)$ (indexed by $I : \mathrm{Type}\ u$) possessing a coproduct $\coprod_{i \in I} Y_i$ with injections $\iota_i : Y_i \to \coprod_{i \in I} Y_i$, every morphism $f : X \to \coprod_{i \in I} Y_i$ factors as a finite sum $f = \sum_{i \in S} \iota_i \circ g_i$ for some finite subset $S \subseteq I$ and morphisms $g_i : X \to Y_i$. Since termwise direct sums in $\mathrm{Ch}(A)$ are exact, for every family $\{K_i\}_{i \in I}$ in $\mathrm{Ch}(A)$ the canonical family $Q(K_i) \to Q(\bigoplus_{i \in I} K_i)$ is a coproduct cocone in $\mathsf{D}(A)$: this follows by applying the homology-preserving localization $Q$ to bounded-above projective or bounded-below injective replacements and, unconditionally, from the fact that $A\text{-}\mathrm{Mod}$ satisfies Grothendieck's axiom $\mathrm{AB4}$ so $Q$ preserves all small coproducts. Compactness is clearly preserved by shifts, isomorphisms, retracts, two-out-of-three in distinguished triangles, and arbitrary triangulated equivalences (since equivalences preserve all existing colimits). Moreover, every bounded complex $F^{\bullet}$ of finitely generated free left $A$-modules is compact, because $F^{\bullet}$ is $K$-projective and a cochain map from $F^{\bullet}$ into $\bigoplus_{i \in I} K_i$ is determined by the images of the finitely many basis elements of $\bigoplus_{n = a}^b F^n$, which land in a finite subsum.
+
+For purposes of treating bounded derived equivalences simultaneously in Section 3.3, it is useful to isolate the weaker \emph{single-degree compactness} property: say $X \in \mathsf{D}(A)$ is \emph{single-degree compact} if for every $d \in \mathbb{Z}$, every $I$-indexed family of left $A$-modules $\{M_i\}_{i \in I}$, and every morphism $f : X \to Q(\bigoplus_{i \in I} M_i[-d])$, there exist a finite subset $S \subseteq I$ and morphisms $g_i : X \to M_i[-d]$ such that $f = \sum_{i \in S} \iota_i \circ g_i$. (Here $M[-d]$ denotes the cochain complex with $M$ in cohomological degree $d$ and $0$ elsewhere.) Every compact object is single-degree compact, and single-degree compactness is closed under shifts, isomorphisms, retracts, and extensions in distinguished triangles.
+
+\begin{lemma}[{Cohomological boundedness and free-resolution approximation}]\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item For every cochain complex $X^{\bullet} \in \mathrm{Ch}(A)$ with $H^n(X^{\bullet}) = 0$ for all $n > M$, the canonical good truncation $\tau^{\le M} X^{\bullet}$ (with terms $X^n$ for $n < M$, $\ker(d_X^M)$ in degree $M$, and $0$ for $n > M$) maps quasi-isomorphically into $X^{\bullet}$, and possesses a quasi-isomorphism $\pi : P^{\bullet} \to \tau^{\le M} X^{\bullet}$ from a complex $P^{\bullet}$ of free left $A$-modules with $P^n = 0$ for all $n > M$.
+\item Every compact object $X \in \mathsf{D}(A)$ has bounded cohomology: there exists $N \in \mathbb{N}$ such that $H^n(X) = 0$ whenever $|n| > N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The inclusion $\tau^{\le M} X^{\bullet} \hookrightarrow X^{\bullet}$ is a quasi-isomorphism by definition of $H^n(X^{\bullet}) = 0$ for $n > M$. Set $Y^{\bullet} = \tau^{\le M} X^{\bullet}$, and construct pairs $(I_r, p_r, \partial_r)$ for $r = 0, 1, 2, \ldots$ recursively as follows. At $r = 0$, take $I_0 = Y^M$ (whose elements are all cocycles since $Y^{M+1} = 0$) and let $p_0 : A^{(I_0)} \twoheadrightarrow Y^M$ be the canonical evaluation map. Given $p_r : A^{(I_r)} \to Y^{M-r}$ (with $\partial_{r-1} : A^{(I_r)} \to A^{(I_{r-1})}$ when $r \ge 1$, and cocycle locus $Z_r = \ker(\partial_{r-1})$ for $r \ge 1$ and $Z_0 = A^{(I_0)}$), define the index set
+
+\[
+I_{r+1} = \{(z, y) \in Z_r \times Y^{M-r-1} : d_Y^{M-r-1}(y) = p_r(z)\},
+\]
+with $\partial_r : A^{(I_{r+1})} \to A^{(I_r)}$ and $p_{r+1} : A^{(I_{r+1})} \to Y^{M-r-1}$ induced by the first and second projections $(z, y) \mapsto z$ and $(z, y) \mapsto y$. By construction, $\partial_{r-1} \circ \partial_r = 0$, $p_r \circ \partial_r = d_Y^{M-r-1} \circ p_{r+1}$, every cocycle $y \in \ker(d_Y^{M-r-1})$ lifts to the generator $(0, y) \in I_{r+1}$ (ensuring surjectivity on cohomology), and every $z \in Z_r$ with $p_r(z) = d_Y^{M-r-1}(y)$ is equal to $\partial_r(e_{(z, y)})$ (ensuring injectivity on cohomology). Placing $A^{(I_r)}$ in degree $M - r$ and $0$ in degrees $n > M$ gives the desired free resolution $\pi : P^{\bullet} \to Y^{\bullet}$.
+
+(2) Represent $X$ by a complex $K^{\bullet}$. If $H^n(K^{\bullet})$ were nonzero for infinitely many $n \in \mathbb{Z}$, choose for each $n$ with $H^n(K^{\bullet}) \ne 0$ the canonical quotient map from $K^{\bullet}$ to its truncation $\tau^{\ge n} K^{\bullet}$ (for $n \to +\infty$) or pick a nonzero class $c_n \in H^n(K^{\bullet})$ and embed the cyclic quotient containing $c_n$ into an injective left $A$-module $E_n$ (using that $A\text{-}\mathrm{Mod}$ has enough injectives), yielding a nonzero morphism $f_n : X \to E_n[-n]$ in $\mathsf{D}(A)$. Passing to the product-coproduct comparison map $X \to \coprod_{n \in J} K^{\bullet}_n$ assembled from the countably many nonzero cohomology degrees (specifically, mapping $K^n$ via the projection $K^n \to K^n / B^n(K^{\bullet}) \to E_n$ extended across the cocycle complement so $f_n \ne 0$, and summing over $n$ since each element of $K^n$ lives in a single degree $n$, so the componentwise map $K^{\bullet} \to \bigoplus_{n \in J} E_n[-n]$ is well-defined), compactness factors this map through a finite subset $S \subseteq J$, contradicting $f_n \ne 0$ for $n \in J \setminus S$. Thus $\{n \in \mathbb{Z} : H^n(X) \ne 0\}$ is finite, hence contained in $[-N, N]$ for some $N \in \mathbb{N}$.
+\end{proof}
+
+\begin{proposition}[{Retract of a bounded finite free complex}]\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item Let $X \in \mathsf{D}(A)$ be single-degree compact and have bounded cohomology. Then $X$ is a retract in $\mathsf{D}(A)$ of $Q(F^{\bullet})$ for some strictly bounded complex $F^{\bullet}$ of finitely generated free left $A$-modules.
+\item Every retract $C$ in $\mathsf{D}(A)$ of $Q(P^{\bullet})$, where $P^{\bullet}$ is a strictly bounded complex of finitely generated projective left $A$-modules supported in $[a, b]$ ($a \le b$), is isomorphic in $\mathsf{D}(A)$ to $Q(T^{\bullet})$ for some complex $T^{\bullet}$ of finitely generated projective left $A$-modules supported in $[a, b]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Choose integers $a \le b$ such that $H^n(X) = 0$ for all $n < a$ and all $n > b$. By Lemma 3.3(1), $X \cong Q(P^{\bullet})$ where $P^{\bullet}$ is a complex of free left $A$-modules $P^n = A^{(I_n)}$ with $P^n = 0$ for all $n > b$ and $H^n(P^{\bullet}) = 0$ for all $n < a$. For each $m \le b$, the stupid truncation $\sigma^{\ge m} P^{\bullet}$ (keeping $P^n$ for $n \ge m$ and $0$ for $n < m$) fits into a termwise split short exact sequence $0 \to \sigma^{\ge m+1} P^{\bullet} \to \sigma^{\ge m} P^{\bullet} \to P^m[-m] \to 0$. Using single-degree compactness of $X$ on the free-summand coproducts $P^m[-m] = \bigoplus_{i \in I_m} A[-m]$, downward induction from $b$ to $a - 1$ constructs a strictly bounded finite free subcomplex $F^{\bullet}_0 \subseteq \sigma^{\ge a-1} P^{\bullet}$ (choosing at each step a finite subset $S_m \subseteq I_m$ large enough to capture both the finite image of $d_P^m(A^{(S_m)}) \subseteq A^{(S_{m+1})}$ by upward refinement, or equivalently factoring the projection $X \to Q(\sigma^{\ge m} P^{\bullet})$ through a finite free complex via mapping cones of finite free complexes) such that the composite $X \xrightarrow{\sim} Q(P^{\bullet}) \to Q(\sigma^{\ge a-1} P^{\bullet})$ factors through a strictly bounded finite free complex $G^{\bullet}$ concentrated in $[a - 1, b]$ as $X \xrightarrow{u} Q(G^{\bullet}) \xrightarrow{v} Q(\sigma^{\ge a-1} P^{\bullet})$. At degree $a - 1$, $H^n(P^{\bullet}) = 0$ for all $n < a$ implies that $\sigma^{\le a-2} P^{\bullet}$ has cohomology only in degree $a - 2$ (equal to $Z^{a-1}(P^{\bullet}) = B^{a-1}(P^{\bullet})$), so the connecting morphism $Q(\sigma^{\ge a-1} P^{\bullet}) \to Q(\sigma^{\le a-2} P^{\bullet})[1]$ lands in $Z^{a-1}(P^{\bullet})[-(a-1)]$. More directly, since $H^{a-1}(P^{\bullet}) = 0$, the inclusion of $B^{a-1}(P^{\bullet}) = Z^{a-1}(P^{\bullet})$ shows that the obstruction to lifting $v : Q(G^{\bullet}) \to Q(\sigma^{\ge a-1} P^{\bullet})$ back to $Q(P^{\bullet})$ is killed upon truncating one more step at $a - 2$ and adjoining a finite free summand in degree $a - 1$ mapping onto the finitely many boundaries hit by $G^{a-1}$: because $G^{\bullet}$ is $K$-projective with $G^n = 0$ for $n < a - 1$, the map $v$ is represented by a cochain map $\tilde{v} : G^{\bullet} \to \sigma^{\ge a-1} P^{\bullet}$; since $G^{a-1}$ is finitely generated free and $d_P^{a-1} \circ \tilde{v}^{a-1} = \tilde{v}^a \circ d_G^{a-1}$, extending to $a - 2$ exhibits the identity $\mathrm{id}_X$ as factoring through $Q(F^{\bullet})$ for a strictly bounded complex $F^{\bullet}$ of finitely generated free left $A$-modules (indeed, the mapping cone of $X \xrightarrow{u} Q(F^{\bullet})$ splits because the composite $X \to Q(F^{\bullet}) \to X$ is $\mathrm{id}_X$).
+
+(2) Write $b = a + m$ with $m \in \mathbb{N}$; we induct on $m$. Let $i_C : C \to Q(P^{\bullet})$ and $r_C : Q(P^{\bullet}) \to C$ satisfy $i_C \circ r_C = \mathrm{id}_C$, where $P^{\bullet}$ is supported in $[a, a + m]$ with finitely generated projective terms. Choose a finitely generated free module $F_b = A^r$ containing $P^b$ as a direct summand via $i_P : P^b \hookrightarrow F_b$ and $p_P : F_b \twoheadrightarrow P^b$ ($p_P \circ i_P = \mathrm{id}_{P^b}$). Since $P^{b+1} = 0$, $p_P$ defines a cochain map $u_P : F_b[-b] \to P^{\bullet}$ (concentrated in degree $b$). Complete $Q(u_P) \circ r_C : Q(F_b[-b]) \to C$ to a distinguished triangle
+
+\[
+Q(F_b[-b]) \xrightarrow{Q(u_P) \circ r_C} C \xrightarrow{v_C} C' \xrightarrow{w_C}
+Q(F_b[-b])[1].
+\]
+Using $K$-projectivity of $P^{\bullet}$, choose cochain endomorphisms $\varepsilon, \delta : P^{\bullet} \to P^{\bullet}$ with $Q(\varepsilon) = r_C \circ i_C$ and $Q(\delta) = \mathrm{id}_{Q(P^{\bullet})} - r_C \circ i_C$, so that $\varepsilon + \delta$ is chain-homotopic to $\mathrm{id}_{P^{\bullet}}$ via some homotopy $H$. Form the biproduct complex $S_2^{\bullet} = F_b[-b] \oplus F_b[-b]$ and the cochain map
+
+\[
+u_2 = \mathrm{pr}_1 \circ u_P \circ \varepsilon + \mathrm{pr}_2 \circ u_P \circ \delta :
+S_2^{\bullet} \to P^{\bullet},
+\]
+with mapping cone $W^{\bullet} = \mathrm{Cone}(u_2)$ and distinguished triangle $Q(S_2^{\bullet}) \xrightarrow{Q(u_2)} Q(P^{\bullet}) \to Q(W^{\bullet}) \to Q(S_2^{\bullet})[1]$. Because $\mathrm{inl}_1 \circ u_2 = u_P \circ \varepsilon$ and $Q(u_2) \circ r_C = Q(\mathrm{pr}_1) \circ Q(u_P) \circ r_C$ (using $r_C \circ i_C \circ r_C = r_C$ and $Q(\delta) \circ r_C = 0$), the triangulated axiom TR3 furnishes morphisms $i_{C'} : C' \to Q(W^{\bullet})$ and $r_{C'} : Q(W^{\bullet}) \to C'$ making the triangle diagrams commute with $(Q(\mathrm{inl}_1), i_C)$ and $(Q(\mathrm{pr}_1), r_C)$ respectively. Set $\eta = \mathrm{id}_{C'} - i_{C'} \circ r_{C'}$. Commutativity of the squares yields $v_C \circ \eta = 0$ and $\eta \circ w_C = 0$; by exactness of the triangle, $\eta = w_C \circ \xi$ for some $\xi$, whence $\eta^2 = \eta \circ w_C \circ \xi = 0$. Therefore $\mathrm{id}_{C'} + \eta$ inverts $\mathrm{id}_{C'} - \eta = i_{C'} \circ r_{C'}$, giving the strict retraction $i_{C'} \circ \bigl(r_{C'} \circ (\mathrm{id}_{C'} + \eta)\bigr) = \mathrm{id}_{C'}$.
+
+We now inspect $W^{\bullet} = \mathrm{Cone}(u_2)$, whose degree-$n$ term is $S_2^{n+1} \oplus P^n$. Since $S_2^{\bullet}$ is concentrated in degree $b$, $W^n = 0$ for all $n > b$ and all $n < a$ (noting $b - 1 \ge a$ when $m \ge 1$, while for $m = 0$ we resolve the single-degree case directly below). Each $W^n$ is finitely generated projective, and in top degree $b$ the differential $d_W^{b-1} : (F_b \oplus F_b) \oplus P^{b-1} \to P^b$ is \emph{surjective}: for any $y \in P^b$, writing $v = i_P(y) \in F_b$ gives $u_2^b(v, v) = (\varepsilon^b + \delta^b)(y) = y + d_P^{b-1}(H^b(y))$ (as $P^{b+1} = 0$), so $d_W^{b-1}\bigl((v, v), -H^b(y)\bigr) = y$.
+
+\begin{itemize}[leftmargin=2em]
+\item \emph{Base case $m = 0$ ($b = a$).} Here $P^{\bullet} = P^a[-a]$, and $W^{\bullet}$ is concentrated in degrees $[a - 1, a]$ with $d_W^{a-1} : F_a \oplus F_a \twoheadrightarrow P^a$ surjective and projective target $P^a$. Thus $K = \ker(d_W^{a-1})$ is a finitely generated projective direct summand of $F_a \oplus F_a$, and $W^{\bullet} \simeq K[-(a-1)]$. In particular $C'$ is a retract of $Q(K[-(a-1)])$ via an idempotent endomorphism $e \in \mathrm{End}_A(K)$ (by full faithfulness of $M \mapsto M[-(a-1)]$). Splitting $e$ gives $C' \cong Q(K'[-(a-1)])$ with $K' = \mathrm{im}(e)$ finitely generated projective. Finally, $w_C : C' \to Q(F_a[-a])[1] = Q(F_a[-(a-1)])$ corresponds to an $A$-linear map $\omega : K' \to F_a$; because $C$ has $H^{a-1}(C) = 0$ (being a retract of $P^a[-a]$), $\omega$ is injective, and in fact rotating the triangle shows $C \cong \mathrm{Cone}(\omega)[-1] \simeq \mathrm{coker}(\omega)[-a]$; since $C$ is a retract of $P^a[-a]$, $\mathrm{coker}(\omega)$ is a direct summand of $P^a$, hence finitely generated projective, and $T^{\bullet} = \mathrm{coker}(\omega)[-a]$ is supported in $[a, a]$.
+\item \emph{Inductive step $m = m' + 1$ ($b = a + m' + 1$, so $b - 1 = a + m' \ge a$).} Since $d_W^{b-1} : W^{b-1} \twoheadrightarrow W^b$ is surjective onto the projective module $W^b$, the good truncation $W'^{\bullet} = \tau^{\le b-1} W^{\bullet}$ maps quasi-isomorphically to $W^{\bullet}$, is supported in $[a, a + m']$, and has finitely generated projective terms (in degree $b - 1$, $\ker(d_W^{b-1})$ is a complementary direct summand of $W^b$ inside the finitely generated projective module $W^{b-1}$). Transporting the retraction makes $C'$ a retract of $Q(W'^{\bullet})$, so by the induction hypothesis $C' \cong Q(T'^{\bullet})$ for a complex $T'^{\bullet}$ of finitely generated projective left $A$-modules supported in $[a, a + m']$. Using $K$-projectivity of $T'^{\bullet}$, represent the composite $Q(T'^{\bullet}) \xrightarrow{\sim} C' \xrightarrow{w_C} Q(F_b[-b][1])$ by a cochain map $\omega : T'^{\bullet} \to F_b[-b][1]$. Rotating the triangle for $C$ and comparing with the mapping-cone triangle of $\omega$ yields $C \cong Q(\mathrm{Cone}(\omega)[-1])$. The degree-$n$ term of $T^{\bullet} = \mathrm{Cone}(\omega)[-1]$ is $T'^n \oplus (F_b[-b])^n$, which is finitely generated projective and vanishes outside $[a, a + m' + 1] = [a, b]$.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 1(2), unbounded case}]
+Let $\Phi : \mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$ be a $k$-linear triangulated equivalence with quasi-inverse $\Phi^{-1}$. The regular object $B[0] \in \mathsf{D}(B)$ is compact, so $X = \Phi^{-1}(B[0]) \in \mathsf{D}(A)$ is compact, hence single-degree compact and cohomologically bounded (Lemma 3.3(2)). By Proposition 3.4(1)--(2), $X \cong Q(T^{\bullet})$ for some strictly bounded complex $T^{\bullet}$ of finitely generated projective left $A$-modules supported in $[a, b]$ with $a \le b$ (enlarging $b$ to $\max(a, b)$ if the support is empty). For every nonzero $n \in \mathbb{Z}$, since $\Phi$ is a triangulated equivalence commuting with shift,
+
+\[
+\mathrm{Hom}_{\mathsf{D}(A)}(Q(T^{\bullet}), Q(T^{\bullet})[n]) \cong
+\mathrm{Hom}_{\mathsf{D}(B)}(B[0], B[0][n]) = 0,
+\]
+because $B[0]$ is $K$-projective and has zero cohomology in degree $n \ne 0$. For $n = 0$, the $k$-linearity of $\Phi$ yields a $k$-linear isomorphism
+
+\[
+B \cong \mathrm{End}_B(B) \cong \mathrm{End}_{\mathsf{D}(B)}(B[0]) \cong
+\mathrm{End}_{\mathsf{D}(A)}(Q(T^{\bullet})).
+\]
+Finally, let $\mathcal{P} \subseteq \mathsf{D}(A)$ be any triangulated subcategory closed under isomorphisms and direct summands (i.e., a thick triangulated subcategory) and containing $Q(T^{\bullet})$. Its preimage $\mathcal{P}_B = \{Y \in \mathsf{D}(B) : \Phi^{-1}(Y) \in \mathcal{P}\}$ is a thick triangulated subcategory of $\mathsf{D}(B)$ containing $B[0]$, hence contains $Q(G^{\bullet})$ for every strictly bounded complex $G^{\bullet}$ of finitely generated free left $B$-modules by induction on amplitude and rank using split short exact sequences. (Closure under direct summands in \leandecl{IsTiltingComplex} is essential here, as a finitely generated projective module need not be stably free when $\widetilde{K}_0(B) \ne 0$.) Since $\Phi(A[0])$ is compact in $\mathsf{D}(B)$, Lemma 3.3(2) and Proposition 3.4(1) exhibit $\Phi(A[0])$ as a retract of $Q(G^{\bullet})$ for some bounded finite free complex $G^{\bullet}$ over $B$; hence $\Phi(A[0]) \in \mathcal{P}_B$, and therefore $A[0] \cong \Phi^{-1}(\Phi(A[0])) \in \mathcal{P}$. Thus $T^{\bullet}$ is a tilting complex over $A$ with $B \cong \mathrm{End}_{\mathsf{D}(A)}(Q(T^{\bullet}))$ as $k$-modules. When $A$ is $k$-flat, Theorem 1(1) gives $\mathrm{fd}_k(B) \le b - a < \infty$.
+\end{proof}
+
+\subsection{\texorpdfstring{Bounded derived equivalences preserve finiteness of flat dimension}{Bounded derived equivalences preserve finiteness of flat dimension}}
+
+Every unbounded $k$-linear derived equivalence $\Phi : \mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$ restricts to a bounded $k$-linear derived equivalence $\Phi^{\mathrm{b}} : \mathsf{D}^{\mathrm{b}}(A) \xrightarrow{\sim} \mathsf{D}^{\mathrm{b}}(B)$, because for any $X \in \mathsf{D}(A)$ and $n \in \mathbb{Z}$ one has $H^n(X) = 0$ if and only if $\mathrm{Hom}_{\mathsf{D}(A)}(A[0], X[n]) = 0$, and the compact object $\Phi^{-1}(B[0]) \cong Q(T^{\bullet})$ lies in a bounded interval $[a, b]$: thus $X \in \mathsf{D}^{\mathrm{b}}(A)$ implies $\mathrm{Hom}_{\mathsf{D}(B)}(B[0], \Phi(X)[n]) \cong \mathrm{Hom}_{\mathsf{D}(A)}(Q(T^{\bullet}), X[n]) = 0$ for $|n| > N + \max(|a|, |b|)$ by finite devissage on $T^{\bullet}$, and symmetrically for $\Phi^{-1}$.
+
+Conversely, suppose we are given only a bounded $k$-linear triangulated equivalence $\Phi^{\mathrm{b}} : \mathsf{D}^{\mathrm{b}}(A) \xrightarrow{\sim} \mathsf{D}^{\mathrm{b}}(B)$ with $A$ flat over $k$. We prove that $\mathrm{fd}_k(B) < \infty$, completing Theorem 1(2) and establishing (v) $\Rightarrow$ (ii) of Theorem 1(4).
+
+\begin{proposition}[{Bounded derived invariance of finite flat dimension}]
+Let $A$ and $B$ be $k$-algebras with $A$ flat over $k$. If $A$ and $B$ are bounded derived equivalent over $k$, then $\mathrm{fd}_k(B) < \infty$. In fact, there exists a bounded complex $T^{\bullet}$ of finitely generated projective left $A$-modules satisfying $\mathrm{Hom}_{\mathsf{D}(A)}(Q(T^{\bullet}), Q(T^{\bullet})[n]) = 0$ for all $n \ne 0$ and $B \cong \mathrm{End}_{\mathsf{D}(A)}(Q(T^{\bullet}))$ as $k$-modules.
+\end{proposition}
+
+\begin{proof}
+Let $\Phi^{\mathrm{b}} : \mathsf{D}^{\mathrm{b}}(A) \xrightarrow{\sim} \mathsf{D}^{\mathrm{b}}(B)$ be a $k$-linear triangulated equivalence, and set $X = (\Phi^{\mathrm{b}})^{-1}(B[0]) \in \mathsf{D}^{\mathrm{b}}(A)$. Since $\mathsf{D}^{\mathrm{b}}(A)$ is a full triangulated subcategory of $\mathsf{D}(A)$ and $X \in \mathsf{D}^{\mathrm{b}}(A)$, $X$ has bounded cohomology, satisfies $\mathrm{Hom}_{\mathsf{D}(A)}(X, X[n]) \cong \mathrm{Hom}_{\mathsf{D}(B)}(B[0], B[0][n]) = 0$ for all $n \ne 0$, and satisfies $\mathrm{End}_{\mathsf{D}(A)}(X) \cong \mathrm{End}_{\mathsf{D}(B)}(B[0]) \cong B$ as $k$-modules. By Proposition 3.4(1)--(2) and Theorem 1(1), it suffices to show that $X$ is single-degree compact in $\mathsf{D}(A)$.
+
+Let $d \in \mathbb{Z}$, let $\{M_i\}_{i \in I}$ be a family of left $A$-modules (with $I : \mathrm{Type}\ u$), and let $f : X \to Q(K^{\bullet})$ where $K^{\bullet} = \bigoplus_{i \in I} M_i[-d]$. Each $K_i = Q(M_i[-d])$ and $K = Q(K^{\bullet})$ lie in $\mathsf{D}^{\mathrm{b}}(A)$ (concentrated in single cohomological degree $d$), and because $\mathsf{D}^{\mathrm{b}}(A) \subset \mathsf{D}(A)$ is full, the coproduct cocone $(K_i \to K)_{i \in I}$ in $\mathsf{D}(A)$ is also a coproduct cocone in $\mathsf{D}^{\mathrm{b}}(A)$. Applying the equivalence $\Phi^{\mathrm{b}}$, the family $\bigl(\Phi^{\mathrm{b}}(K_i) \to \Phi^{\mathrm{b}}(K)\bigr)_{i \in I}$ is a coproduct cocone in $\mathsf{D}^{\mathrm{b}}(B)$. Represent each $\Phi^{\mathrm{b}}(K_i)$ by a complex $L_i^{\bullet} \in \mathrm{Ch}(B)$. We claim that the unbounded coproduct $Q(\bigoplus_{i \in I} L_i^{\bullet}) \in \mathsf{D}(B)$ also belongs to $\mathsf{D}^{\mathrm{b}}(B)$. Since $H^n(\bigoplus_{i \in I} L_i^{\bullet}) \cong \bigoplus_{i \in I} H^n(L_i^{\bullet})$, this amounts to finding a uniform bound $N_B \in \mathbb{N}$ such that $H^n(L_i^{\bullet}) = 0$ for all $i \in I$ and all $|n| > N_B$. Choose $N_B$ so that $H^n(\Phi^{\mathrm{b}}(K)) = 0$ for all $|n| > N_B$, using $\Phi^{\mathrm{b}}(K) \in \mathsf{D}^{\mathrm{b}}(B)$. Each $K_i$ is a retract of $K$ in $\mathsf{D}^{\mathrm{b}}(A)$ via the canonical inclusion $M_i \hookrightarrow \bigoplus_{j \in I} M_j$ and coordinate projection $\bigoplus_{j \in I} M_j \twoheadrightarrow M_i$, so each $\Phi^{\mathrm{b}}(K_i)$ is a retract of $\Phi^{\mathrm{b}}(K)$ in $\mathsf{D}^{\mathrm{b}}(B)$, and therefore $H^n(L_i^{\bullet}) \cong H^n(\Phi^{\mathrm{b}}(K_i))$ is a retract of $H^n(\Phi^{\mathrm{b}}(K)) = 0$ for all $|n| > N_B$. Consequently $Q(\bigoplus_{i \in I} L_i^{\bullet})$ lies in $\mathsf{D}^{\mathrm{b}}(B)$ and is a coproduct of $\{\Phi^{\mathrm{b}}(K_i)\}_{i \in I}$ in $\mathsf{D}^{\mathrm{b}}(B)$. By uniqueness of coproducts, $\Phi^{\mathrm{b}}(K) \cong Q(\bigoplus_{i \in I} L_i^{\bullet})$ compatibly with the coproduct injections. Compactness of $B[0]$ in $\mathsf{D}(B)$ now factors $\Phi^{\mathrm{b}}(f) : B[0] \to \Phi^{\mathrm{b}}(K)$ through a finite subset $S \subseteq I$, and applying $(\Phi^{\mathrm{b}})^{-1}$ factors $f : X \to K$ through the same finite subset $S$. Thus $X$ is single-degree compact, so by Lemma 3.3(2) and Proposition 3.4 $X \cong Q(T^{\bullet})$ for a bounded complex of finitely generated projective left $A$-modules and $\mathrm{fd}_k(B) \le b - a < \infty$.)
+\end{proof}
+
+\section{\texorpdfstring{The Triangular One-Tilting Pair and the Proof of Theorem 1}{The Triangular One-Tilting Pair and the Proof of Theorem 1}}
+
+\subsection{\texorpdfstring{Six-block upper-triangular algebras}{Six-block upper-triangular algebras}}
+
+Let $\varphi : U \to V$ be any $k$-linear map between $k$-modules $U$ and $V$. Define the six-coordinate $k$-module
+
+\[
+\mathrm{Tri}_k(U, V; \varphi) = k \oplus k \oplus k \oplus U \oplus V \oplus k,
+\]
+whose elements we write as $a = (a_{11}, a_{22}, a_{33}, u_{12}, v_{13}, a_{23})$, corresponding to formal $3 \times 3$ upper-triangular matrices
+
+\[
+\begin{pmatrix} a_{11} & u_{12} & v_{13} \\ 0 & a_{22} & a_{23} \\ 0 & 0 & a_{33} \end{pmatrix}
+\]
+with multiplication defined by
+
+\[
+a \cdot b = \bigl(a_{11} b_{11},\; a_{22} b_{22},\; a_{33} b_{33},\;
+  a_{11} u'_{12} + b_{22} u_{12},\;
+  a_{11} v'_{13} + a_{23}' \varphi(u_{12}) + b_{33} v_{13},\;
+a_{22} b_{23} + a_{23} b_{33}\bigr)
+\]
+for $b = (b_{11}, b_{22}, b_{33}, u'_{12}, v'_{13}, b_{23})$ (where $a'_{23} = b_{23}$), unit $1 = (1, 1, 1, 0, 0, 0)$, and central $k$-algebra structure $\eta(c) = (c, c, c, 0, 0, 0)$. Associativity, two-sided distributivity, unitality, and centrality of $\eta$ follow immediately from $k$-linearity of $\varphi$ and commutativity of $k$: the only triple-product entry involving $\varphi$ is the $(1, 3)$-entry, where both $(a \cdot b) \cdot c$ and $a \cdot (b \cdot c)$ equal
+
+\[
+a_{11} b_{11} v''_{13} + a_{11} c_{23} \varphi(u'_{12}) + a_{11} c_{33} v'_{13}
++ b_{22} c_{23} \varphi(u_{12}) + b_{23} c_{33} \varphi(u_{12}) + b_{33} c_{33} v_{13}.
+\]
+As a $k$-module, $\mathrm{Tri}_k(U, V; \varphi) \cong k^4 \oplus U \oplus V$. Therefore:
+
+\begin{itemize}[leftmargin=2em]
+\item if $U$ and $V$ are flat over $k$, then $\mathrm{Tri}_k(U, V; \varphi)$ is flat over $k$ (as a finite direct sum of flat $k$-modules);
+\item conversely, if $\mathrm{Tri}_k(U, V; \varphi)$ is flat over $k$, then $V$ is flat over $k$ (being a $k$-linear direct summand of $\mathrm{Tri}_k(U, V; \varphi)$);
+\item if $U$ and $V$ are finitely generated over $k$, then $\mathrm{Tri}_k(U, V; \varphi)$ is finitely generated over $k$.
+\end{itemize}
+Now let $\iota : F_1 \hookrightarrow F_0$ be an injective $k$-linear map between $k$-modules, set $M' = F_0 / \iota(F_1)$, and let $\pi : F_0 \twoheadrightarrow M'$ be the quotient projection, so that $0 \to F_1 \xrightarrow{\iota} F_0 \xrightarrow{\pi} M' \to 0$ is short exact. Define the two $k$-algebras
+
+\[
+A = \mathrm{Tri}_k(F_1, F_0; \iota), \qquad B = \mathrm{Tri}_k(F_0, M'; \pi).
+\]
+Observe that when $F_1$ and $F_0$ are flat and $M'$ is not flat (so $\mathrm{fd}_k(M') = 1$), $A$ is $k$-flat and $B$ is not $k$-flat; and when $F_1$ and $F_0$ are also finitely generated over $k$, both $A$ and $B$ are module-finite over $k$.
+
+\subsection{\texorpdfstring{The $1$-tilting module $T$ and its endomorphism algebra}{The 1-tilting module T and its endomorphism algebra}}
+
+Decompose the regular left $A$-module along the three diagonal orthogonal idempotents $e_1 = (1,0,0,0,0,0)$, $e_2 = (0,1,0,0,0,0)$, $e_3 = (0,0,1,0,0,0)$ into the three finitely generated projective indecomposable column modules
+
+\[
+Q_1 = A e_1 \cong k, \qquad Q_2 = A e_2 \cong F_1 \oplus k, \qquad
+Q_3 = A e_3 \cong F_0 \oplus k \oplus k,
+\]
+with explicit left $A$-actions $a \cdot c = a_{11} c$ on $Q_1$, $a \cdot (u, c) = (a_{11} u + c u_{12}, a_{22} c)$ on $Q_2$, and
+
+\[
+a \cdot (v, c_2, c_3) = (a_{11} v + c_2 \iota(u_{12}) + c_3 v_{13},\;
+a_{22} c_2 + a_{23} c_3,\; a_{33} c_3)
+\]
+on $Q_3$, so that $A \cong Q_1 \oplus Q_2 \oplus Q_3$ as left $A$-modules. Define also the left $A$-module $T_3 = M' \oplus k$ with action $a \cdot (m, c_3) = (a_{11} m + c_3 \pi(v_{13}), a_{33} c_3)$ (which is well-defined because $\pi(\iota(u_{12})) = 0$). Using injectivity of $\iota$, surjectivity of $\pi$, and $\mathrm{im}(\iota) = \ker(\pi)$, the maps
+
+\[
+\nu : Q_2 \to Q_3, \quad (u, c) \mapsto (\iota(u), c, 0), \qquad
+\rho : Q_3 \to T_3, \quad (v, c_2, c_3) \mapsto (\pi(v), c_3)
+\]
+are $A$-linear and form a short exact sequence $0 \to Q_2 \xrightarrow{\nu} Q_3 \xrightarrow{\rho} T_3 \to 0$. We replace the middle projective summand $Q_2$ by the cokernel $T_3$ and set
+
+\[
+T = Q_1 \oplus Q_3 \oplus T_3.
+\]
+\begin{proposition}[{One-tilting property and endomorphism algebra}]
+For every injective $k$-linear map $\iota : F_1 \hookrightarrow F_0$, the left $A$-module $T = Q_1 \oplus Q_3 \oplus T_3$ is a classical $1$-tilting module over $A$, and right action defines a $k$-linear isomorphism $\theta : B \xrightarrow{\sim} \mathrm{End}_A(T)$ satisfying $\theta(b_1 b_2) = \theta(b_2) \circ \theta(b_1)$ and $\theta(1) = \mathrm{id}_T$ (i.e., a $k$-algebra isomorphism $B^{\mathrm{op}} \cong \mathrm{End}_A(T)$).
+\end{proposition}
+
+\begin{proof}
+(1) \emph{Projective resolution and coresolution.} Setting $P_0 = Q_1 \oplus Q_3 \oplus Q_3$, the direct sum of $0 \to Q_2 \xrightarrow{\nu} Q_3 \xrightarrow{\rho} T_3 \to 0$ with the identity on $Q_1 \oplus Q_3$ gives a short exact sequence $0 \to Q_2 \xrightarrow{\iota_T} P_0 \xrightarrow{\pi_T} T \to 0$ with $Q_2$ and $P_0$ finitely generated projective left $A$-modules. Similarly, identifying $A \cong Q_1 \oplus Q_2 \oplus Q_3$, the map $(c_1, q_2, q_3) \mapsto (c_1, \nu(q_2), q_3)$ embeds $A$ into $P_0 = Q_1 \oplus Q_3 \oplus Q_3$ with cokernel $T_3$ (via $(c_1, q_3, q'_3) \mapsto \rho(q_3)$); clearly $P_0$ is a direct summand of $T^2$ and $T_3$ is a direct summand of $T^1$, giving the required coresolution $0 \to A \to P_0 \to T_3 \to 0$.
+
+(2) \emph{Self-orthogonality.} Since $Q(Q_2 \xrightarrow{\iota_T} P_0) \cong T[0]$ is $K$-projective and supported in $[-1, 0]$, every morphism $T[0] \to T[n]$ in $\mathsf{D}(A)$ vanishes automatically for $n \notin \{0, 1\}$. For $n = 1$, a morphism in $\mathrm{Hom}_{\mathsf{D}(A)}(T[0], T[1])$ is represented by a cochain map from $(Q_2 \xrightarrow{\iota_T} P_0)$ to $T[1]$, i.e., an $A$-linear map $g : Q_2 \to T$, and is null-homotopic as soon as $g = h \circ \iota_T$ for some $A$-linear map $h : P_0 \to T$. Since $Q_2$ is generated by $g_0 = (0, 1)$ with $e_2 \cdot g_0 = g_0$, the element $t_0 = g(0, 1) \in T$ satisfies $e_2 \cdot t_0 = t_0$; because $e_2$ kills $Q_1$, kills $T_3$, and acts on $Q_3 = F_0 \oplus k \oplus k$ as $(v, c_2, c_3) \mapsto (0, c_2, 0)$, we have $t_0 = (0, (0, c, 0), 0)$ for a unique scalar $c \in k$. Define $h : P_0 \to T$ by sending $(c_1, q_3, (v, c_2, c_3))$ to $(0, (c v, c_2 c, c_3 c), 0)$ (right multiplication by $c$ on the second $Q_3$ factor); $h$ is $A$-linear by commutativity of $k$, and for any $p = (u, d) \in Q_2$ we have $g(p) = (0, d, 0, u, 0, 0) \cdot t_0 = (0, (c \iota(u), d c, 0), 0) = h(\iota_T(p))$. Thus $\mathrm{Hom}_{\mathsf{D}(A)}(T[0], T[n]) = 0$ for all $n \ne 0$, and $T$ is $1$-tilting.
+
+(3) \emph{Endomorphism computation.} For each $b = (b_{11}, b_{22}, b_{33}, u_{12}, v_{13}, b_{23}) \in B$, define $\theta(b) : T \to T$ on $t = (t_1, (v, c_2, c_3), (m, d_3)) \in Q_1 \oplus Q_3 \oplus T_3$ by
+
+\[
+\theta(b)(t) = \bigl(t_1 b_{11},\;
+  (t_1 u_{12} + b_{22} v,\; c_2 b_{22},\; c_3 b_{22}),\;
+(t_1 v_{13} + b_{23} \pi(v) + b_{33} m,\; c_3 b_{23} + d_3 b_{33})\bigr).
+\]
+Direct verification shows that $\theta(b)$ is $A$-linear (in the $M'$-coordinate of $T_3$, the $\iota(u'_{12})$ contribution from $a \cdot (v, c_2, c_3)$ is killed by $\pi$), that $b \mapsto \theta(b)$ is $k$-linear, and that $\theta(b_1 b_2) = \theta(b_2) \circ \theta(b_1)$. For injectivity, evaluating $\theta(b) = 0$ on the three generators $\gamma_1 = (1, 0, 0)$, $\gamma_2 = (0, (0, 0, 1), 0)$, and $\gamma_3 = (0, 0, (0, 1))$ reads off $(b_{11}, u_{12}, v_{13}) = 0$, $(b_{22}, b_{23}) = 0$, and $b_{33} = 0$ respectively. For surjectivity, let $f \in \mathrm{End}_A(T)$. Since $e_1 \gamma_1 = \gamma_1$, $e_3 \gamma_2 = \gamma_2$, and $e_3 \gamma_3 = \gamma_3$, we have $f(\gamma_1) = e_1 f(\gamma_1) = (b_{11}, (u_{12}, 0, 0), (v_{13}, 0))$, $f(\gamma_2) = e_3 f(\gamma_2) = (0, (0, 0, b_{22}), (0, b_{23}))$, and $f(\gamma_3) = e_3 f(\gamma_3) = (0, (0, 0, c'), (0, b_{33}))$; moreover, $e_{23} = (0,0,0,0,0,1) \in A$ kills $\gamma_3$, so $0 = e_{23} f(\gamma_3) = (0, (0, c', 0), 0)$, forcing $c' = 0$. Setting $b = (b_{11}, b_{22}, b_{33}, u_{12}, v_{13}, b_{23}) \in B$ gives $\theta(b)(\gamma_j) = f(\gamma_j)$ for $j = 1, 2, 3$. Since every $t = (t_1, (v, c_2, c_3), (m, d_3)) \in T$ (picking $y_3 \in F_0$ with $\pi(y_3) = m$) decomposes as
+
+\[
+t = (t_1, 0, 0, 0, 0, 0) \cdot \gamma_1 + (0, 0, c_3, 0, v, c_2) \cdot \gamma_2
++ (0, 0, d_3, 0, y_3, 0) \cdot \gamma_3,
+\]
+$A$-linearity gives $\theta(b) = f$.
+\end{proof}
+
+\subsection{\texorpdfstring{Two-term natural-transformation cone equivalence and proof of Theorem 1}{Two-term natural-transformation cone equivalence and proof of Theorem 1}}
+
+To construct the $k$-linear triangulated equivalence $\mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$ cleanly from first principles, we realize $-\otimes_B^{\mathbf{L}} T$ explicitly as the total complex of a morphism between two exact coproduct-preserving functors.
+
+\begin{lemma}[{Derived functor of a two-term natural transformation}]
+Let $R$ and $S$ be $k$-algebras, let $G_1, G_0 : S\text{-}\mathrm{Mod} \to R\text{-}\mathrm{Mod}$ be exact, coproduct-preserving, $k$-linear additive functors, and let $\delta : G_1 \to G_0$ be a natural transformation. Define $\Psi = \mathrm{Cone}(\delta) : \mathrm{Ch}(S) \to \mathrm{Ch}(R)$ by setting, for each $Y^{\bullet} \in \mathrm{Ch}(S)$ and $n \in \mathbb{Z}$,
+\[
+(\Psi Y)^n = G_1(Y^{n+1}) \oplus G_0(Y^n), \qquad
+d_{\Psi Y}^n(x_1, x_0) = \bigl(-G_1(d_Y^{n+1})(x_1),\; \delta_{Y^{n+1}}(x_1) + G_0(d_Y^n)(x_0)\bigr),
+\]
+and on cochain maps $(\Psi \varphi)^n = G_1(\varphi^{n+1}) \oplus G_0(\varphi^n)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $\Psi$ is a $k$-linear additive functor equipped with a canonical shift isomorphism $(\Psi(Y[s]))^n \cong (\Psi Y)^{n+s}$ given by $((-1)^s x_1, x_0)$, commutes up to canonical isomorphism with mapping cones and arbitrary small coproducts, preserves chain homotopies, and preserves quasi-isomorphisms.
+\item $\Psi$ descends along localization to a $k$-linear triangulated functor $\Psi_{\mathsf{D}} : \mathsf{D}(S) \to \mathsf{D}(R)$ with a natural isomorphism $Q_R \circ \Psi \cong \Psi_{\mathsf{D}} \circ Q_S$ such that $\Psi_{\mathsf{D}}$ preserves all small coproducts.
+\item For any $N \in S\text{-}\mathrm{Mod}$, if $\delta_N : G_1(N) \to G_0(N)$ is injective with cokernel $\pi_N : G_0(N) \twoheadrightarrow M$, then $\pi_N$ defines a quasi-isomorphism $\Psi(N[0]) \xrightarrow{\sim} M[0]$, hence an isomorphism $\Psi_{\mathsf{D}}(N[0]) \cong M[0]$ in $\mathsf{D}(R)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The differential identity $d_{\Psi Y}^{n+1} \circ d_{\Psi Y}^n = 0$ follows from naturality of $\delta$: $\delta_{Y^{n+2}}(-G_1(d_Y^{n+1})(x_1)) + G_0(d_Y^{n+1})(\delta_{Y^{n+1}}(x_1)) = 0$. The sign $(-1)^s$ on the $G_1$ summand matches the shifted differential $d_{Y[s]}^n = (-1)^s d_Y^{n+s}$ and satisfies the $0$- and $(a+b)$-cocycle identities of a \leandecl{CommShift} structure, and similarly the map $(x_1, x_0) \mapsto \bigl((-G_1(\mathrm{fst}(x_1)), G_0(\mathrm{fst}(x_0))), (G_1(\mathrm{snd}(x_1)), G_0(\mathrm{snd}(x_0)))\bigr)$ furnishes an isomorphism $\Psi(\mathrm{Cone}(\varphi)) \xrightarrow{\sim} \mathrm{Cone}(\Psi(\varphi))$ intertwining the mapping-cone triangles. A chain homotopy $H$ between $\varphi$ and $\varphi'$ yields the chain homotopy $\widetilde{H}^n(x_1, x_0) = (-G_1(H^{n+1}(x_1)), G_0(H^n(x_0)))$ between $\Psi(\varphi)$ and $\Psi(\varphi')$, so $\Psi$ descends to a $k$-linear triangulated functor on homotopy categories $\Psi_{\mathsf{K}} : \mathsf{K}(S) \to \mathsf{K}(R)$. Moreover, for every acyclic complex $Z^{\bullet} \in \mathrm{Ch}(S)$, $\Psi(Z^{\bullet})$ fits into the termwise split short exact sequence $0 \to G_0(Z^{\bullet}) \to \Psi(Z^{\bullet}) \to G_1(Z^{\bullet}[1]) \to 0$; since $G_0$ and $G_1$ are exact, both outer complexes are acyclic, so $\Psi(Z^{\bullet})$ is acyclic. By passing to mapping cones, $\Psi$ preserves all quasi-isomorphisms and hence descends by universal localization to a $k$-linear triangulated functor $\Psi_{\mathsf{D}} : \mathsf{D}(S) \to \mathsf{D}(R)$ with $Q_R \circ \Psi \cong \Psi_{\mathsf{D}} \circ Q_S$. Since $G_1$ and $G_0$ preserve direct sums, $\Psi$ preserves termwise direct sums and hence $\Psi_{\mathsf{D}}$ preserves all small coproducts. Statement (3) is immediate because $\Psi(N[0])$ is literally the two-term complex $(G_1(N) \xrightarrow{\delta_N} G_0(N))$ in degrees $[-1, 0]$.
+\end{proof}
+
+\begin{lemma}[{Compact-generator equivalence criterion}]
+Let $\Psi_{\mathsf{D}} : \mathsf{D}(B) \to \mathsf{D}(A)$ be a triangulated functor preserving all small coproducts (coming from a coproduct-preserving functor $\Psi : \mathrm{Ch}(B) \to \mathrm{Ch}(A)$ with $Q_A \circ \Psi \cong \Psi_{\mathsf{D}} \circ Q_B$). Suppose that:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $\Psi_{\mathsf{D}}(B[0])$ is compact in $\mathsf{D}(A)$;
+\item for every $n \in \mathbb{Z}$, the map $\Psi_{\mathsf{D}} : \mathrm{Hom}_{\mathsf{D}(B)}(B[0], B[0][n]) \to \mathrm{Hom}_{\mathsf{D}(A)}(\Psi_{\mathsf{D}}(B[0]), \Psi_{\mathsf{D}}(B[0])[n])$ is bijective (using the shift isomorphism of $\Psi_{\mathsf{D}}$);
+\item every triangulated subcategory of $\mathsf{D}(A)$ closed under isomorphisms and containing the essential image of $\Psi_{\mathsf{D}}$ contains $A[0]$.
+\end{enumerate}
+Then $\Psi_{\mathsf{D}}$ is an equivalence of categories, and its quasi-inverse $\Psi_{\mathsf{D}}^{-1} : \mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$ is triangulated (and $k$-linear whenever $\Psi_{\mathsf{D}}$ is $k$-linear).
+\end{lemma}
+
+\begin{proof}
+First recall the standard generating property of $B[0]$ in $\mathsf{D}(B)$: every \emph{localizing} subcategory $\mathcal{L} \subseteq \mathsf{D}(B)$ (a triangulated subcategory closed under isomorphisms and all small coproducts) containing $B[0]$ is all of $\mathsf{D}(B)$. Indeed, $\mathcal{L}$ contains all free modules in a single degree (coproducts of shifts of $B[0]$), hence by finite stupid-truncation induction all strictly bounded complexes of free modules, hence all bounded-above complexes $P^{\bullet}$ of free modules via the Milnor (homotopy colimit) distinguished triangle
+
+\[
+\coprod_{r \in \mathbb{N}} Q(\sigma^{\ge M-r} P^{\bullet}) \xrightarrow{1 - \mathrm{shift}}
+  \coprod_{r \in \mathbb{N}} Q(\sigma^{\ge M-r} P^{\bullet}) \longrightarrow Q(P^{\bullet})
+\longrightarrow \coprod_{r \in \mathbb{N}} Q(\sigma^{\ge M-r} P^{\bullet})[1],
+\]
+hence by Lemma 3.3(1) all bounded-above complexes $Q(\tau^{\le M} X^{\bullet})$, and finally every $Q(X^{\bullet}) \in \mathsf{D}(B)$ via the Milnor triangle of its good truncations $\{\tau^{\le r} X^{\bullet}\}_{r \in \mathbb{N}}$.
+
+Now, to prove $\Psi_{\mathsf{D}}$ is fully faithful, consider first the subcategory $\mathcal{L}_1 = \{Y \in \mathsf{D}(B) : \forall n \in \mathbb{Z},\ \Psi_{\mathsf{D}} : \mathrm{Hom}_{\mathsf{D}(B)}(B[0], Y[n]) \to \mathrm{Hom}_{\mathsf{D}(A)}(\Psi_{\mathsf{D}}(B[0]), \Psi_{\mathsf{D}}(Y[n]))\ \text{is bijective}\}$. This subcategory is triangulated (by the five lemma on homological functors), contains $B[0]$ by (2), and is closed under all small coproducts because both $B[0]$ and $\Psi_{\mathsf{D}}(B[0])$ are compact and $\Psi_{\mathsf{D}}$ preserves coproducts. Hence $\mathcal{L}_1 = \mathsf{D}(B)$. Next, for fixed $Y \in \mathsf{D}(B)$, the subcategory $\mathcal{L}_2(Y) = \{X \in \mathsf{D}(B) : \forall n \in \mathbb{Z},\ \Psi_{\mathsf{D}} : \mathrm{Hom}_{\mathsf{D}(B)}(X, Y[n]) \to \mathrm{Hom}_{\mathsf{D}(A)}(\Psi_{\mathsf{D}}(X), \Psi_{\mathsf{D}}(Y)[n])\ \text{is bijective}\}$ is triangulated (five lemma), contains $B[0]$ (since $Y \in \mathcal{L}_1$), and is closed under all small coproducts (since $\Psi_{\mathsf{D}}$ preserves coproducts, transforming coproducts into products on $\mathrm{Hom}(-, -)$). Hence $\mathcal{L}_2(Y) = \mathsf{D}(B)$, proving that $\Psi_{\mathsf{D}}$ is fully faithful.
+
+Finally, the essential image $\mathcal{E} \subseteq \mathsf{D}(A)$ of a fully faithful coproduct-preserving triangulated functor is a localizing subcategory: for any family $\{Z_j\}_{j \in J}$ with $\Psi_{\mathsf{D}}(X_j) \cong Z_j$, we have $\Psi_{\mathsf{D}}(\coprod_j X_j) \cong \coprod_j Z_j \in \mathcal{E}$, and for any morphism $u : \Psi_{\mathsf{D}}(X) \to \Psi_{\mathsf{D}}(Y)$, full faithfulness writes $u = \Psi_{\mathsf{D}}(f)$ so its cone lies in $\mathcal{E}$. By (3), $A[0] \in \mathcal{E}$, so $\mathcal{E} = \mathsf{D}(A)$ and $\Psi_{\mathsf{D}}$ is essentially surjective. Its quasi-inverse is automatically triangulated and $k$-linear.
+\end{proof}
+
+\begin{theorem}[{Derived equivalence of the triangular pair}]
+For every injective $k$-linear map $\iota : F_1 \hookrightarrow F_0$ with quotient $\pi : F_0 \twoheadrightarrow M' = F_0 / \iota(F_1)$, the $k$-algebras $A = \mathrm{Tri}_k(F_1, F_0; \iota)$ and $B = \mathrm{Tri}_k(F_0, M'; \pi)$ are $k$-linearly derived equivalent.
+\end{theorem}
+
+\begin{proof}
+Write $e_1^B = (1,0,0,0,0,0)$, $e_2^B = (0,1,0,0,0,0)$, $e_3^B = (0,0,1,0,0,0)$, $e_{23}^B = (0,0,0,0,0,1)$, and $e_{12}^B(x) = (0,0,0,x,0,0)$ ($x \in F_0$) in $B$. They satisfy $(e_j^B)^2 = e_j^B$, $e_1^B e_{12}^B(x) = e_{12}^B(x)$, $e_2^B e_{23}^B = e_{23}^B$, and crucially
+
+\[
+e_{12}^B(\iota(u)) \cdot e_{23}^B = (0, 0, 0, 0, \pi(\iota(u)), 0) = 0 \qquad (u \in F_1).
+\]
+For every left $B$-module $N$, define two left $A$-modules
+
+\[
+G_1(N) = e_3^B N, \qquad G_0(N) = e_1^B N \oplus e_2^B N \oplus e_2^B N,
+\]
+where $a = (a_{11}, a_{22}, a_{33}, u_{12}, v_{13}, a_{23}) \in A$ acts by $a \cdot z = a_{22} z$ on $G_1(N)$ and by
+
+\[
+a \cdot (p_1, p_2, p'_2) = \bigl(a_{11} p_1 + e_{12}^B(\iota(u_{12})) p_2 + e_{12}^B(v_{13}) p'_2,\;
+a_{22} p_2 + a_{23} p'_2,\; a_{33} p'_2\bigr)
+\]
+on $G_0(N)$ (using centrality of $k$ in $B$). This yields two $k$-linear additive functors $G_1, G_0 : B\text{-}\mathrm{Mod} \to A\text{-}\mathrm{Mod}$. Because each $e_j^B$ is an idempotent, the functor $N \mapsto e_j^B N$ is both exact (if $g(x) = 0$ with $e_j^B x = x$ and $f(w) = x$, then $w' = e_j^B w \in e_j^B N_1$ satisfies $f(w') = e_j^B x = x$) and preserves arbitrary direct sums (acting coordinatewise); hence $G_1$ and $G_0$ are exact and coproduct-preserving. Define the natural transformation $\delta : G_1 \to G_0$ by $\delta_N(z) = (0, e_{23}^B z, 0)$. It is $A$-linear precisely because $e_{12}^B(\iota(u_{12})) \cdot e_{23}^B = 0$ and $a_{22}$ acts on both $z$ and $e_{23}^B z$ centrally.
+
+Applying Lemma 4.2 produces a coproduct-preserving $k$-linear triangulated functor $\Psi_{\mathsf{D}} : \mathsf{D}(B) \to \mathsf{D}(A)$. On the regular left $B$-module $N = B$, we have $e_1^B B = k \oplus F_0 \oplus M'$, $e_2^B B = k \oplus k$ (coordinates $(b_{22}, b_{23})$), and $e_3^B B = k$ (coordinate $b_{33}$), while $\delta_B$ embeds $e_3^B B$ onto the $b_{23}$-line of the first $e_2^B B$ summand. The map $\pi_{TB} : G_0(B) \to T = Q_1 \oplus Q_3 \oplus T_3$ given by
+
+\[
+\pi_{TB}(p_1, p_2, p'_2) = \bigl((p_1)_{11},\;
+  ((p_1)_{12},\; (p_2)_{22},\; (p'_2)_{22}),\;
+((p_1)_{13},\; (p'_2)_{23})\bigr)
+\]
+is $A$-linear and surjective with $\ker(\pi_{TB}) = \mathrm{im}(\delta_B)$, so Lemma 4.2(3) gives an isomorphism $e_{B0} : \Psi_{\mathsf{D}}(B[0]) \xrightarrow{\sim} T[0]$ in $\mathsf{D}(A)$. Moreover, for every $b \in B$, right multiplication $r_b : B \to B$ ($x \mapsto xb$) commutes under $\pi_{TB}$ with $\theta(b) : T \to T$ from Proposition 4.1, so $e_{B0}^{-1} \circ \Psi_{\mathsf{D}}(r_b[0]) \circ e_{B0} = \theta(b)[0]$.
+
+We verify the three hypotheses of Lemma 4.3:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item By Proposition 4.1, $T$ possesses a short exact sequence $0 \to Q_2 \to P_0 \to T \to 0$ with $Q_2$ and $P_0$ finitely generated projective (hence $Q_2[0]$ and $P_0[0]$ compact), so $T[0]$ and therefore $\Psi_{\mathsf{D}}(B[0]) \cong T[0]$ are compact in $\mathsf{D}(A)$.
+\item For $n = 0$, conjugating $\Psi_{\mathsf{D}} : \mathrm{End}_{\mathsf{D}(B)}(B[0]) \to \mathrm{End}_{\mathsf{D}(A)}(\Psi_{\mathsf{D}}(B[0]))$ by $e_{B0}$ and identifying $\mathrm{End}_{\mathsf{D}(B)}(B[0]) \cong B$ via $b \mapsto r_b[0]$ yields the composite $B \xrightarrow{\theta} \mathrm{End}_A(T) \xrightarrow{\sim} \mathrm{End}_{\mathsf{D}(A)}(T[0])$, which is bijective by Proposition 4.1. For $n \ne 0$, both $\mathrm{Hom}_{\mathsf{D}(B)}(B[0], B[0][n])$ and $\mathrm{Hom}_{\mathsf{D}(A)}(T[0], T[0][n])$ are zero (Proposition 4.1), so $\Psi_{\mathsf{D}}$ is trivially bijective.
+\item Let $\mathcal{P} \subseteq \mathsf{D}(A)$ be any triangulated subcategory closed under isomorphisms and containing the essential image of $\Psi_{\mathsf{D}}$. For each of the three diagonal idempotents $e_1^B, e_2^B, e_3^B \in B$, the right-multiplication summand $B e_j^B \subseteq B$ lies in $\mathsf{D}(B)$, and under $e_{B0}$ the idempotent $\theta(e_j^B)$ is the projection of $T = Q_1 \oplus Q_3 \oplus T_3$ onto $Q_1$, $Q_3$, and $T_3$ respectively, so $\Psi_{\mathsf{D}}((B e_1^B)[0]) \cong Q_1[0]$, $\Psi_{\mathsf{D}}((B e_2^B)[0]) \cong Q_3[0]$, and $\Psi_{\mathsf{D}}((B e_3^B)[0]) \cong T_3[0]$ all belong to $\mathcal{P}$. From the distinguished triangle of $0 \to Q_2 \xrightarrow{\nu} Q_3 \xrightarrow{\rho} T_3 \to 0$ we obtain $Q_2[0] \in \mathcal{P}$, and hence $A[0] \cong (Q_1 \oplus Q_2 \oplus Q_3)[0] \in \mathcal{P}$.
+\end{enumerate}
+By Lemma 4.3, $\Psi_{\mathsf{D}}^{-1} : \mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$ is a $k$-linear triangulated equivalence.
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 1(3) and 1(4)}]
+Part (3) follows immediately by combining Proposition 4.1 and Theorem 4.4 for any short exact sequence $0 \to F_1 \xrightarrow{\iota} F_0 \xrightarrow{\pi} M \to 0$ with $F_1, F_0$ flat and $M$ not flat (identifying $F_0 / \iota(F_1) \cong M$). For part (4):
+
+\begin{itemize}[leftmargin=2em]
+\item[\textup{(ii)}] $\Rightarrow$ (i) holds because every unbounded $k$-linear derived equivalence restricts to a bounded $k$-linear derived equivalence (Section 3.3);
+\item[\textup{(v)}] $\Rightarrow$ (ii) holds by Proposition 3.5;
+\item[\textup{(v)}] $\Rightarrow$ (iii) holds by Theorem 1(1);
+\item[\textup{(iii)}] $\Rightarrow$ (i) holds by Theorem 1(2);
+\item[\textup{(v)}] $\Rightarrow$ (iv) holds by Corollary 3.2;
+\item each of (i), (iv) implies (vi) by Theorem 1(3) (since the pair $(A(\iota), B(\pi))$ is both $k$-linearly derived equivalent and linked by a $1$-tilting module with $B(\pi) \cong \mathrm{End}_A(T)$ as $k$-modules, $A(\iota)$ flat, and $B(\pi)$ non-flat);
+\item[\textup{(v)}] $\Leftrightarrow$ (vi) $\Leftrightarrow$ (vii) is Corollary 2.4.
+\end{itemize}
+\end{proof}
+
+\section{\texorpdfstring{Noetherian Rings, the Module-Finite Regime, Domains, and Reduced Rings}{Noetherian Rings, the Module-Finite Regime, Domains, and Reduced Rings}}
+
+\subsection{\texorpdfstring{Noetherian classification (Theorem 2)}{Noetherian classification (Theorem 2)}}
+
+For a commutative ring $R$, recall that a prime ideal $\mathfrak{p} \in \mathrm{Spec}(R)$ is an \emph{associated prime} of an $R$-module $M$ ($\mathfrak{p} \in \mathrm{Ass}_R(M)$) if there exists $x \in M$ such that $\mathfrak{p} = \mathrm{Ann}_R(x) = \{r \in R : rx = 0\}$ (necessarily $x \ne 0$ since $\mathfrak{p} \ne R$). We rely on three elementary ingredients from commutative algebra:
+
+\begin{lemma}[{Regular quotients, prime avoidance, and local depth zero}]\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item If $r \in R$ is a non-zero-divisor and a non-unit, then $\mathrm{fd}_R(R/(r)) = 1$.
+\item Let $(R, \mathfrak{m})$ be a local ring with $\mathfrak{m} \in \mathrm{Ass}_R(R)$. Then for every $R$-module $M$ the inclusion $\mathfrak{m} \hookrightarrow R$ induces an injection $M \otimes_R \mathfrak{m} \to M \otimes_R R$ only if $\mathfrak{m} M = 0$ fails to obstruct flatness -- more sharply, let $0 \to K \xrightarrow{\iota} F \to M \to 0$ be a short exact sequence of $R$-modules with $K$ and $F$ flat; if $z \in R \setminus \{0\}$ has $\mathrm{Ann}_R(z) = \mathfrak{m}$, then multiplication by $z$ induces an injection $R/\mathfrak{m} \hookrightarrow R$, so tensoring with any flat module $G$ gives an injection $G / \mathfrak{m} G \cong G \otimes_R (R/\mathfrak{m}) \hookrightarrow G$. In particular, for a Noetherian local ring $(R, \mathfrak{m})$ with $\mathfrak{m} \in \mathrm{Ass}_R(R)$, every finitely generated $R$-module $M$ with $\mathrm{fd}_R(M) \le 1$ is free (hence flat), and more generally for arbitrary (not necessarily local) Noetherian $k$ with $\mathrm{Spec}(k) = \mathrm{Ass}_k(k)$, every $k$-module $M$ with $\mathrm{fd}_k(M) \le 1$ is flat.
+\item Let $k$ be a Noetherian ring and let $I$ be a proper ideal of $k$ with $I \nsubseteq \mathfrak{p}$ for every $\mathfrak{p} \in \mathrm{Ass}_k(k)$. Then $I$ contains a non-zero-divisor of $k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Multiplication by $r$ gives a short exact sequence $0 \to R \xrightarrow{r} R \to R/(r) \to 0$ of free (hence flat) $R$-modules, so $\mathrm{fd}_R(R/(r)) \le 1$. If $R/(r)$ were flat, tensoring the inclusion $(r) \hookrightarrow R$ with $R/(r)$ would give an injection $(r) \otimes_R R/(r) \to R \otimes_R R/(r) \cong R/(r)$. The image of $r \otimes \overline{1}$ in $R/(r)$ is $\overline{r} = 0$, whereas the bilinear map $(r) \times R/(r) \to R/(r)$ defined by $(ar, \overline{b}) \mapsto \overline{ab}$ (well-defined because $r$ is a non-zero-divisor) sends $r \otimes \overline{1}$ to $\overline{1} \ne 0$ (since $r$ is not a unit), a contradiction.
+
+(2) We first treat the local case for an arbitrary (possibly infinitely generated) module via Lazard's equational/ideal criterion, and the finitely generated local case directly. Suppose $(R, \mathfrak{m})$ is a local ring with $\mathfrak{m} = \mathrm{Ann}_R(z)$ for some $z \in R \setminus \{0\}$. Then the map $\mu_z : R/\mathfrak{m} \to R$, $\overline{a} \mapsto az$, is $R$-linear and injective. For any short exact sequence $0 \to F_1 \xrightarrow{\iota} F_0 \xrightarrow{\pi} M \to 0$ with $F_1$ and $F_0$ flat over $R$, assume first that $R$ is Noetherian and $M$ is finitely generated. Choose a minimal-style finite free presentation: pick a finite free cover $p : R^n \twoheadrightarrow M$ with kernel $L = \ker(p)$, which is finitely generated (as $R$ is Noetherian) and flat (by Lemma 2.2(3) since $\mathrm{fd}_R(M) \le 1$), hence free over the local Noetherian ring $R$: $L \cong R^m$, giving $0 \to R^m \xrightarrow{\alpha} R^n \to M \to 0$. By induction on $n$, if some matrix entry $\alpha_{ij}$ is a unit in $R$, Gaussian row and column elimination splits off a trivial summand $R \xrightarrow{1} R$ without changing $M$ and lowers $n$ by $1$. Otherwise, all entries of $\alpha$ lie in $\mathfrak{m}$, so $\alpha(R^m) \subseteq \mathfrak{m} R^n$. If $m = 0$, then $M \cong R^n$ is free and hence flat. If $m \ge 1$, the first basis vector $e_1 \in R^m$ satisfies $\alpha(e_1) \in \mathfrak{m} R^n$, so $z \cdot \alpha(e_1) = 0$ (as $z \mathfrak{m} = 0$); by injectivity of $\alpha$, $z e_1 = 0$ in $R^m$, contradicting $z \ne 0$.
+
+Now let $k$ be any commutative Noetherian ring in which every prime ideal $\mathfrak{p} \in \mathrm{Spec}(k)$ lies in $\mathrm{Ass}_k(k)$, and let $0 \to F_1 \xrightarrow{\iota} F_0 \xrightarrow{\pi} M \to 0$ be any short exact sequence of $k$-modules with $F_1, F_0$ flat. To show that $M$ is $k$-flat, it suffices to show that for every finitely generated ideal $I \subseteq k$ (in fact every ideal, since $k$ is Noetherian), the map $\iota \otimes_k \mathrm{id}_{k/I} : F_1 \otimes_k (k/I) \to F_0 \otimes_k (k/I)$ is injective: indeed, from the snake/four-lemma comparison on $0 \to I \to k \to k/I \to 0$ tensored with $0 \to F_1 \to F_0 \to M \to 0$ (using flatness of $F_0$), $\ker(I \otimes_k M \to k \otimes_k M)$ is a quotient of $\ker(F_1 \otimes_k (k/I) \to F_0 \otimes_k (k/I))$. More generally, we prove that $\iota \otimes_k \mathrm{id}_N : F_1 \otimes_k N \to F_0 \otimes_k N$ is injective for \emph{every} finitely generated $k$-module $N$. Since $k$ is Noetherian, every nonzero finitely generated $k$-module $N$ possesses a prime filtration $0 = N_0 \subset N_1 \subset \dots \subset N_t = N$ with each successive quotient $N_s / N_{s-1} \cong k / \mathfrak{p}_s$ for some $\mathfrak{p}_s \in \mathrm{Spec}(k)$ (obtained by Noetherian induction on submodules of $N$ possessing this injectivity property, picking an associated prime $\mathfrak{p} = \mathrm{Ann}_k(y) \in \mathrm{Ass}_k(N)$ of $N / N'$ whenever $N' \subsetneq N$). For a short exact sequence $0 \to N' \to N'' \to k/\mathfrak{p} \to 0$, because $F_1$ is flat, the sequence $0 \to F_1 \otimes_k N' \to F_1 \otimes_k N'' \to F_1 \otimes_k (k/\mathfrak{p}) \to 0$ is exact, so injectivity of $\iota \otimes_k \mathrm{id}$ for $N'$ and $k/\mathfrak{p}$ implies injectivity for $N''$ by a two-line diagram chase. Finally, for $N = k/\mathfrak{p}$ with $\mathfrak{p} \in \mathrm{Spec}(k)$, our hypothesis gives $\mathfrak{p} \in \mathrm{Ass}_k(k)$, so there exists $z \in k$ inducing an injective $k$-linear map $\mu_z : k/\mathfrak{p} \hookrightarrow k$. Because $F_1$ is flat, $\mathrm{id}_{F_1} \otimes \mu_z : F_1 \otimes_k (k/\mathfrak{p}) \to F_1 \otimes_k k$ is injective; in the commutative square with $\iota \otimes \mathrm{id}_{k/\mathfrak{p}}$ and $\iota \otimes \mathrm{id}_k$, the map $\iota \otimes \mathrm{id}_k$ is injective (since $\iota$ is injective), so $\iota \otimes \mathrm{id}_{k/\mathfrak{p}}$ is injective as well. Hence $M$ is $k$-flat.
+
+(3) Since $k$ is Noetherian, $\mathrm{Ass}_k(k)$ is a finite set of prime ideals, and the set of zero-divisors of $k$ is precisely $\bigcup_{\mathfrak{p} \in \mathrm{Ass}_k(k)} \mathfrak{p}$ (every nonzero $y \in k$ killed by $r$ generates a nonzero submodule $ky \subseteq k$, which has an associated prime $\mathfrak{p} \in \mathrm{Ass}_k(k)$ containing $r$). By prime avoidance, since $I \nsubseteq \mathfrak{p}$ for all $\mathfrak{p} \in \mathrm{Ass}_k(k)$, there exists $r \in I \setminus \bigcup_{\mathfrak{p} \in \mathrm{Ass}_k(k)} \mathfrak{p}$, which is a non-zero-divisor in $k$.
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 2}]
+Equivalence of (i) and (ii) is Theorem 1(4). Lemma 5.1(2) together with Corollary 2.4 yields (iii) $\Rightarrow$ (ii). For (iii) $\Leftrightarrow$ (iv), recall that over a Noetherian ring $k$, localization at $\mathfrak{p}$ induces a bijection between $\{\mathfrak{q} \in \mathrm{Ass}_k(k) : \mathfrak{q} \subseteq \mathfrak{p}\}$ and $\mathrm{Ass}_{k_{\mathfrak{p}}}(k_{\mathfrak{p}})$, sending $\mathfrak{p}$ to $\mathfrak{p} k_{\mathfrak{p}}$: if $\mathfrak{p} = \mathrm{Ann}_k(z)$, then $z/1 \in k_{\mathfrak{p}}$ has annihilator $\mathfrak{p} k_{\mathfrak{p}}$ (as $\mathfrak{p}$ does not meet $k \setminus \mathfrak{p}$), and conversely if $\mathfrak{p} k_{\mathfrak{p}} = \mathrm{Ann}_{k_{\mathfrak{p}}}(z/s)$ and $\mathfrak{p} = (g_1, \ldots, g_m)$ is finitely generated, clearing a common denominator $t \in k \setminus \mathfrak{p}$ with $t g_i z = 0$ for all $i$ sets $z' = tz \in k$ with $\mathrm{Ann}_k(z') = \mathfrak{p}$. Equivalence (iv) $\Leftrightarrow$ (v) is Lemma 5.1(3) applied to the Noetherian local ring $(k_{\mathfrak{p}}, \mathfrak{p} k_{\mathfrak{p}})$: if $\mathfrak{p} k_{\mathfrak{p}} \in \mathrm{Ass}_{k_{\mathfrak{p}}}(k_{\mathfrak{p}})$, every element of $\mathfrak{p} k_{\mathfrak{p}}$ kills its nonzero witness and is a zero-divisor; if $\mathfrak{p} k_{\mathfrak{p}} \notin \mathrm{Ass}_{k_{\mathfrak{p}}}(k_{\mathfrak{p}})$, no $\mathfrak{q} \in \mathrm{Ass}_{k_{\mathfrak{p}}}(k_{\mathfrak{p}})$ can contain the maximal ideal $\mathfrak{p} k_{\mathfrak{p}}$, so Lemma 5.1(3) provides a non-zero-divisor $x \in \mathfrak{p} k_{\mathfrak{p}}$.
+
+It remains to prove (ii) $\Rightarrow$ (v). Suppose for contradiction that $\mathrm{FFD}(k) = 0$ and there exist $\mathfrak{p} \in \mathrm{Spec}(k)$ and a non-zero-divisor $x \in \mathfrak{p} k_{\mathfrak{p}}$. Set $R = k_{\mathfrak{p}}$ and $M = R / (x)$, viewed as a $k$-module via restriction of scalars along $k \to R$. Since $R = k_{\mathfrak{p}}$ is flat over $k$ and multiplication by $x : R \to R$ is injective, the short exact sequence $0 \to R \xrightarrow{x} R \to M \to 0$ gives $\mathrm{fd}_k(M) \le 1$, so $\mathrm{FFD}(k) = 0$ forces $M$ to be flat over $k$. Because $R = S^{-1} k$ is a localization ($S = k \setminus \mathfrak{p}$) on which $S$ already acts invertibly on $M$, $k$-flatness of $M$ implies $R$-flatness of $M$ (for any ideal $J \subseteq R$ and $u \in J \otimes_R M$, $R \otimes_k R \cong R$ identifies $J \otimes_R M \cong J \otimes_k M$ and $R \otimes_R M \cong R \otimes_k M$, and a colimit over ideals of $k$ or direct localization of $M$ shows $J \otimes_R M \to R \otimes_R M$ is injective). This contradicts Lemma 5.1(1) because $x \in \mathfrak{p} R$ is not a unit of $R$.
+
+For a commutative Artinian ring $k$, $k$ is Noetherian of Krull dimension $0$, so every prime ideal $\mathfrak{p} \in \mathrm{Spec}(k)$ is minimal, and every minimal prime of a Noetherian ring lies in $\mathrm{Ass}_k(k)$ (in $k_{\mathfrak{p}}$, $\mathfrak{p} k_{\mathfrak{p}}$ is the unique prime ideal, so $\mathrm{Ass}_{k_{\mathfrak{p}}}(k_{\mathfrak{p}}) = \{\mathfrak{p} k_{\mathfrak{p}}\}$); hence $k$ is flat-derived-invariant. For $\mathbb{Z}/n\mathbb{Z}$, if $n \ge 1$ then $\mathbb{Z}/n\mathbb{Z}$ is finite (hence Artinian, hence flat-derived-invariant), whereas for $n = 0$ we have $\mathbb{Z}/0\mathbb{Z} = \mathbb{Z}$, which is not flat-derived-invariant since $2 \in \mathbb{Z}$ is a non-unit non-zero-divisor (so $(2) \in \mathrm{Spec}(\mathbb{Z}) \setminus \mathrm{Ass}(\mathbb{Z})$).
+\end{proof}
+
+\subsection{\texorpdfstring{The module-finite regime over Noetherian rings (Theorem 3)}{The module-finite regime over Noetherian rings (Theorem 3)}}
+
+\begin{proof}[{Proof of Theorem 3}]
+Let $k$ be a commutative Noetherian ring.
+
+\begin{itemize}[leftmargin=2em]
+\item \emph{(ii) $\Rightarrow$ (iii).} Assume every $\mathfrak{m} \in \mathrm{MaxSpec}(k)$ lies in $\mathrm{Ass}_k(k)$, and let $M$ be a finitely generated $k$-module of finite flat dimension. By Corollary 2.4, it suffices to show that every finitely generated $k$-module $M$ with $\mathrm{fd}_k(M) \le 1$ is flat. Since flatness is a local property at maximal ideals, let $\mathfrak{m} \in \mathrm{MaxSpec}(k)$. Tensoring a flat resolution $0 \to F_1 \to F_0 \to M \to 0$ with the flat $k$-algebra $k_{\mathfrak{m}}$ gives a short exact sequence $0 \to (F_1)_{\mathfrak{m}} \to (F_0)_{\mathfrak{m}} \to M_{\mathfrak{m}} \to 0$ of $k_{\mathfrak{m}}$-modules with $(F_1)_{\mathfrak{m}}, (F_0)_{\mathfrak{m}}$ flat over $k_{\mathfrak{m}}$, so $\mathrm{fd}_{k_{\mathfrak{m}}}(M_{\mathfrak{m}}) \le 1$ and $M_{\mathfrak{m}}$ is finitely generated over $k_{\mathfrak{m}}$. Since $\mathfrak{m} \in \mathrm{Ass}_k(k)$, we have $\mathfrak{m} k_{\mathfrak{m}} \in \mathrm{Ass}_{k_{\mathfrak{m}}}(k_{\mathfrak{m}})$, so Lemma 5.1(2) implies that $M_{\mathfrak{m}}$ is flat over $k_{\mathfrak{m}}$. As $\mathfrak{m}$ was arbitrary, $M$ is flat over $k$.
+\item \emph{(iii) $\Rightarrow$ (i).} Let $A$ and $B$ be module-finite $k$-algebras that are $k$-linearly derived equivalent, with $A$ flat over $k$. By Theorem 1(2), $\mathrm{fd}_k(B) < \infty$. Since $B$ is finitely generated as a $k$-module, (iii) concludes that $B$ is flat over $k$.
+\item \emph{(i) $\Rightarrow$ (iv).} Suppose $M$ is a finitely generated $k$-module with $\mathrm{fd}_k(M) = 1$. Choose a finite free presentation $0 \to K \hookrightarrow k^r \twoheadrightarrow M \to 0$. Since $k$ is Noetherian, $K$ is finitely generated, and since $\mathrm{fd}_k(M) \le 1$ and $k^r$ is flat, Lemma 2.2(3) implies that $K$ is $k$-flat. Applying Proposition 4.1 and Theorem 4.4 to the inclusion $\iota : K \hookrightarrow k^r$ yields $k$-linearly derived equivalent $k$-algebras $A = \mathrm{Tri}_k(K, k^r; \iota)$ and $B = \mathrm{Tri}_k(k^r, k^r/K; \pi)$ such that both $A$ and $B$ are finitely generated over $k$ (since $K$ and $k^r$ are finitely generated), $A$ is $k$-flat (since $K$ and $k^r$ are $k$-flat), and $B$ is not $k$-flat (since $k^r/K \cong M$ is not $k$-flat), contradicting (i).
+\item \emph{(iv) $\Rightarrow$ (ii).} Suppose $\mathfrak{m} \in \mathrm{MaxSpec}(k) \setminus \mathrm{Ass}_k(k)$. Since $\mathfrak{m}$ is maximal, $\mathfrak{m} \nsubseteq \mathfrak{p}$ for every $\mathfrak{p} \in \mathrm{Ass}_k(k)$ (if $\mathfrak{m} \subseteq \mathfrak{p}$, maximality gives $\mathfrak{m} = \mathfrak{p} \in \mathrm{Ass}_k(k)$). By Lemma 5.1(3), there exists a non-zero-divisor $r \in \mathfrak{m}$. Since $\mathfrak{m} \ne k$, $r$ is not a unit, so Lemma 5.1(1) shows that the cyclic (hence finitely generated) $k$-module $k/(r)$ satisfies $\mathrm{fd}_k(k/(r)) = 1$, contradicting (iv).
+\end{itemize}
+\end{proof}
+
+\subsection{\texorpdfstring{Integral domains and reduced rings with finitely generated principal annihilators (Theorem 4)}{Integral domains and reduced rings with finitely generated principal annihilators (Theorem 4)}}
+
+\begin{proof}[{Proof of Theorem 4(1)}]
+Suppose $k$ is flat-derived-invariant and $r \in k$ is a non-zero-divisor. If $r$ were not a unit, then $\mathrm{fd}_k(k/(r)) = 1$ by Lemma 5.1(1), contradicting Theorem 1(4). Thus every non-zero-divisor of $k$ is a unit. If $k$ is an integral domain, every nonzero element of $k$ is a non-zero-divisor, so flat derived invariance forces $k$ to be a field; conversely, over any field every module is free and hence flat, so $\mathrm{FFD}(k) = 0$ and $k$ is flat-derived-invariant by Theorem 1(4).
+\end{proof}
+
+For Theorem 4(2), recall first the classical characterization of commutative von Neumann regular rings (\leandecl{isVonNeumann\allowbreak RegularRing\_\allowbreak iff\_\allowbreak forall\_\allowbreak flat}): $k$ satisfies $\forall a \in k,\ \exists x \in k,\ a = a^2 x$ if and only if every $k$-module is flat. Indeed, if $k$ is von Neumann regular, let $I \subseteq k$ be any finitely generated ideal; for a single generator $(a)$, $e = ax$ is an idempotent generating $(a)$ (since $a = ea$), and for two idempotents $e, f$, the ideal $(e, f)$ is generated by the single idempotent $e + f - ef$, so by induction every finitely generated ideal $I = (e)$ is generated by an idempotent and thus splits off $k = I \oplus (1 - e)k$, making $I \otimes_k M \to k \otimes_k M$ injective for every $k$-module $M$; passing to all ideals via finite subideals shows that every $k$-module is flat. Conversely, if every $k$-module is flat, then for any $a \in k$ the module $k/(a)$ is flat, so the map $(a) \otimes_k k/(a) \to k \otimes_k k/(a)$ is injective; since $a \otimes \overline{1}$ maps to $\overline{a} = 0$, we have $a \otimes \overline{1} = 0$ in $(a) \otimes_k k/(a) \cong (a) / (a)^2$, whence $a \in (a^2)$ and $a = a^2 x$ for some $x \in k$.
+
+\begin{proof}[{Proof of Theorem 4(2)}]
+If $k$ is von Neumann regular, then every $k$-module is flat, so $\mathrm{FFD}(k) = 0$ and $k$ is flat-derived-invariant by Theorem 1(4).
+
+Conversely, assume that $k$ is reduced, has finitely generated principal annihilators (\leandecl{Has\allowbreak FG\allowbreak Principal\allowbreak Annihilators k}), and is flat-derived-invariant (so $\mathrm{FFD}(k) = 0$ by Theorem 1(4)). Fix any $a \in k$. By hypothesis, the annihilator ideal $\mathrm{Ann}_k(a)$ is generated by a finite family $b_1, \ldots, b_m \in k$. Set $J = (a) + \mathrm{Ann}_k(a) = (a, b_1, \ldots, b_m)$. We claim that $\mathrm{Ann}_k(J) = 0$: if $c \in k$ kills $J$, then $ca = 0$, which places $c \in \mathrm{Ann}_k(a) \subseteq J$, and therefore $c^2 = 0$; since $k$ is reduced, $c = 0$.
+
+Consequently, the diagonal $k$-linear map
+
+\[
+\iota : k \longrightarrow k^{m+1}, \qquad r \longmapsto (ra,\; rb_1,\; \ldots,\; rb_m)
+\]
+is injective (if $\iota(r) = 0$, then $r \in \mathrm{Ann}_k(J) = 0$). Both $k$ and $k^{m+1}$ are free (hence flat) $k$-modules, so $Q = k^{m+1} / \iota(k)$ satisfies $\mathrm{fd}_k(Q) \le 1$. By $\mathrm{FFD}(k) = 0$, $Q$ is flat over $k$. Since $Q$ is also \emph{finitely presented} (by the exact sequence $0 \to k \xrightarrow{\iota} k^{m+1} \to Q \to 0$), $Q$ is projective (directly, using Lazard's equational criterion applied to the single relation $\pi(a, b_1, \ldots, b_m) = 0$ in the flat module $Q$: expressing $(a, b_1, \ldots, b_m) = \sum_{j=0}^m c_j e_j$ with $\sum_j c_j \pi(e_j) = 0$, the equational criterion yields elements $y_l \in Q$ and scalars $u_{jl} \in k$ with $\pi(e_j) = \sum_l u_{jl} y_l$ and $\sum_j c_j u_{jl} = 0$; writing $y_l = \pi(w_l)$ for $w_l \in k^{m+1}$, we have $e_j - \sum_l u_{jl} w_l = \iota(s_j)$ for unique $s_j \in k$, and then
+
+\[
+\iota\left(\sum_{j=0}^m c_j s_j\right) = \sum_{j=0}^m c_j e_j - \sum_l \left(\sum_{j=0}^m c_j
+u_{jl}\right) w_l = \iota(1),
+\]
+so injectivity of $\iota$ forces $1 = \sum_{j=0}^m c_j s_j = s_0 a + \sum_{i=1}^m s_i b_i \in J$). Thus $J = (a) + \mathrm{Ann}_k(a) = k$: there exist $x \in k$ and $y \in \mathrm{Ann}_k(a)$ such that $ax + y = 1$. Multiplying by $a$ and using $ay = 0$ yields $a^2 x = a$. Since $a \in k$ was arbitrary, $k$ is von Neumann regular. Finally, every Noetherian ring has finitely generated ideals and in particular finitely generated principal annihilators, yielding the Noetherian reduced corollary.
+\end{proof}
+
+\section{\texorpdfstring{Separating Rings via Trivial Extensions and Infinite Bouquets}{Separating Rings via Trivial Extensions and Infinite Bouquets}}
+
+\subsection{\texorpdfstring{Trivial extensions of local domains by their residue fields (Theorem 5(1)--(2))}{Trivial extensions of local domains by their residue fields (Theorem 5(1)--(2))}}
+
+Let $R$ be a commutative ring and $M$ an $R$-module. The \emph{trivial extension} (or Nagata idealization) $R \ltimes M$ is the additive group $R \times M$ with commutative multiplication
+
+\[
+(r_1, m_1)(r_2, m_2) = (r_1 r_2,\; r_1 m_2 + r_2 m_1)
+\]
+and identity $(1, 0)$. The subset $0 \times M$ is a square-zero ideal with quotient $(R \ltimes M) / (0 \times M) \cong R$ via the first projection $\mathrm{pr}_1 : R \ltimes M \to R$.
+
+\begin{lemma}[{Spectrum and associated primes of $R \ltimes (R/\mathfrak{m})$}]
+Let $(R, \mathfrak{m})$ be a commutative local Noetherian integral domain with residue field $\kappa = R / \mathfrak{m}$, and put $S = R \ltimes \kappa$ with nilpotent generator $\epsilon = (0, 1) \in S$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $S$ is a commutative local Noetherian ring of the same Krull dimension as $R$, with unique maximal ideal $\mathfrak{M} = \mathfrak{m} \times \kappa$.
+\item Projection $\mathrm{pr}_1 : S \to R$ induces an order-preserving bijection $\mathrm{Spec}(R) \xrightarrow{\sim} \mathrm{Spec}(S)$, $\mathfrak{q} \mapsto \widetilde{\mathfrak{q}} = \mathfrak{q} \times \kappa$ (since $\epsilon^2 = 0$ lies in every prime ideal of $S$).
+\item The maximal ideal $\mathfrak{M} = \mathfrak{m} \times \kappa$ belongs to $\mathrm{Ass}_S(S)$, witnessed by $\mathfrak{M} = \mathrm{Ann}_S(\epsilon)$. If $\mathfrak{m} \ne 0$, then $\mathrm{Ass}_S(S) = \{\widetilde{(0)}, \mathfrak{M}\} = \{0 \times \kappa,\; \mathfrak{m} \times \kappa\}$. In fact, for any $(r, c) \in S \setminus \{0\}$: - if $r = 0$ and $c \ne 0$, then $\mathrm{Ann}_S(0, c) = \mathfrak{m} \times \kappa = \mathfrak{M}$; - if $r \in \mathfrak{m} \setminus \{0\}$, then $\mathrm{Ann}_S(r, c) = 0 \times \kappa = \widetilde{(0)}$ (since $R$ is a domain and $r \kappa = 0$); - if $r \notin \mathfrak{m}$, then $r$ is a unit of $R$, so $(r, c)$ is a unit of $S$ and $\mathrm{Ann}_S(r, c) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $S$ is a finitely generated $R$-module (generated by $(1, 0)$ and $(0, 1)$) over the Noetherian ring $R$, so every ideal of $S$ is a finitely generated $R$-submodule and hence a finitely generated ideal of $S$; thus $S$ is Noetherian. An element $(r, c) \in S$ is a unit if and only if $r \in R^{\times}$ (with inverse $(r^{-1}, -r^{-2} c)$), so the non-units form the ideal $\mathfrak{M} = \mathfrak{m} \times \kappa$, making $S$ local. Statement (2) is immediate because $0 \times \kappa$ is contained in the nilradical of $S$ and $S / (0 \times \kappa) \cong R$, and this order isomorphism of prime spectra preserves chain lengths, so $\dim(S) = \dim(R)$. Statement (3) is checked directly: $(a, b)(0, c) = (0, a c)$ vanishes if and only if $a \in \mathfrak{m}$ (when $c \ne 0$); for $r \in \mathfrak{m} \setminus \{0\}$, $(a, b)(r, c) = (ar, ac + br)$ vanishes if and only if $a = 0$ (since $R$ is a domain and $r \ne 0$, while $a = 0$ forces $br = 0$ in $\kappa$ because $r \in \mathfrak{m}$); and therefore the only prime ideals of the form $\mathrm{Ann}_S(r, c)$ are $\mathfrak{M}$ and (when $\mathfrak{m} \ne 0$, choosing any $r \in \mathfrak{m} \setminus \{0\}$) the minimal prime $0 \times \kappa$.
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 5(1)}]
+Let $K$ be a field, let $P = K[y]$, and let $R = P_{(y)}$ be the localization of $K[y]$ at the prime ideal $(y)$. Then $R$ is a local Noetherian principal ideal domain (a discrete valuation ring) with unique nonzero prime ideal $\mathfrak{m} = y R$ and Krull dimension $1$ (its prime ideals are strictly $(0) \subsetneq y R$). Form $k_1 = R \ltimes (R/\mathfrak{m})$. By Lemma 6.1, $k_1$ is a commutative local Noetherian ring of Krull dimension $1$ (hence not Artinian, as Artinian rings have Krull dimension $0$), and its only prime ideals are $\widetilde{(0)}$ and $\mathfrak{M}$, because $\mathrm{Spec}(R) = \{(0), y R\}$. Since $y \in \mathfrak{m} \setminus \{0\}$, Lemma 6.1(3) yields $\mathrm{Spec}(k_1) = \{\widetilde{(0)}, \mathfrak{M}\} = \mathrm{Ass}_{k_1}(k_1)$. By Theorem 2, $k_1$ is flat-derived-invariant (and $\mathrm{FFD}(k_1) = 0$).
+
+To construct a $k_1$-module of projective dimension $1$ (\leandecl{HasProjDimOne k\_\allowbreak 1 M}), invert the single element $s = (y, 0) \in k_1$ and consider $M = k_1[s^{-1}]$ via the standard telescope presentation
+
+\[
+0 \longrightarrow \bigoplus_{n \in \mathbb{N}} k_1 \xrightarrow{\;\Phi\;}
+\bigoplus_{n \in \mathbb{N}} k_1 \xrightarrow{\;\Psi\;} M \longrightarrow 0,
+\]
+where $\Phi(e_n) = e_n - s e_{n+1}$ and $\Psi(e_n) = s^{-n}$. (Since $s \cdot \epsilon = (0, y \cdot 1) = 0$, $M$ is canonically isomorphic to $R[y^{-1}] = K(y)$ with $\epsilon$ acting by $0$.) Clearly $\Phi$ is injective (if $\sum_{n=0}^d a_n (e_n - s e_{n+1}) = 0$, then $a_0 = 0$, $a_1 = s a_0 = 0$, and inductively $a_n = 0$), $\Psi$ is surjective (every element of $k_1[s^{-1}]$ has the form $a s^{-n} = \Psi(a e_n)$), and $\ker(\Psi) = \mathrm{im}(\Phi)$ (noting that if $\sum_{n=0}^d a_n s^{d-n}$ is killed by $s^m$, multiplying into degree $d + m$ rewrites $\sum_n a_n e_n \in \mathrm{im}(\Phi)$). Both $\bigoplus_{n \in \mathbb{N}} k_1$ terms are free, hence projective over $k_1$. Yet $M$ is \emph{not} projective over $k_1$: $M \ne 0$ (since $y$ is not nilpotent in the domain $R$, so no power $s^n = (y^n, 0)$ is zero), and $M = s M \subseteq \mathfrak{M} M$, whereas any nonzero projective module $P$ over a local ring $(k_1, \mathfrak{M})$ satisfies $P \ne \mathfrak{M} P$ (indeed, embedding $P$ as a direct summand of a free module $F = k_1^{(I)}$ and picking a nonzero element $p \in P$ whose free coordinates have minimal nonempty support, $p = s p'$ in $M$ implies every $k_1$-linear map $\lambda : M \to k_1$ is divisible by $y$ in the $R$-component: $\mathrm{pr}_1(\lambda(z)) = y^n \mathrm{pr}_1(\lambda(s^{-n} z))$ for every $n \ge 1$, which forces $\mathrm{pr}_1(\lambda(z)) \in \bigcap_{n \ge 1} y^n R = 0$, and then $\lambda(z) = (0, c)$ implies $\lambda(z) = s \lambda(s^{-1} z) = (y, 0)(0, c') = 0$, so $\mathrm{Hom}_{k_1}(M, k_1) = 0$, prohibiting any nonzero map from $M$ into a free $k_1$-module). Thus $\mathrm{pd}_{k_1}(M) = 1$ (while $M = k_1[s^{-1}]$ is a localization of $k_1$, hence flat, in harmony with $\mathrm{FFD}(k_1) = 0$).
+\end{proof}
+
+\begin{proof}[{Proof of Theorem 5(2)}]
+Let $K$ be a field (taking $K = \mathbb{Q}$ for the non-parametrized disproof theorems), let $P = K[y][z] \cong K[y, z]$ be the two-variable polynomial ring over $K$, and let $\mathfrak{q}_2 = (y, z) \subset P$, which is maximal since $P / (y, z) \cong K$. Set $R = P_{\mathfrak{q}_2}$ with maximal ideal $\mathfrak{m} = \mathfrak{q}_2 R$, and form $k_3 = R \ltimes (R/\mathfrak{m})$. By Lemma 6.1, $k_3$ is a commutative local Noetherian ring (of Krull dimension $2$, given by the strict chain $(0) \subsetneq (y) \subsetneq (y, z)$ in $R$), and its unique maximal ideal $\mathfrak{M} = \mathfrak{m} \times (R/\mathfrak{m})$ lies in $\mathrm{Ass}_{k_3}(k_3)$. By Theorem 3, $k_3$ is module-finite flat-derived-invariant, satisfies $\mathrm{fFD}(k_3) = 0$, and possesses \emph{no} finitely generated module $M$ with $\mathrm{fd}_{k_3}(M) = 1$.
+
+On the other hand, consider the intermediate prime ideal $\mathfrak{q}_1 = y R \in \mathrm{Spec}(R)$ (prime because $R / y R \cong K[z]_{(z)}$ is a domain). We have $\mathfrak{q}_1 \ne (0)$ (since $y \ne 0$ in $R$) and $\mathfrak{q}_1 \ne \mathfrak{m}$ (since $z \in \mathfrak{m} \setminus y R$, as $y \nmid z$ in $K[y, z]$ even after multiplying by any polynomial with nonzero constant term). Therefore, by Lemma 6.1(2)--(3), the prime ideal $\widetilde{\mathfrak{q}}_1 = \mathfrak{q}_1 \times (R/\mathfrak{m}) \in \mathrm{Spec}(k_3)$ is strictly between $\widetilde{(0)}$ and $\mathfrak{M}$, and so $\widetilde{\mathfrak{q}}_1 \notin \mathrm{Ass}_{k_3}(k_3) = \{\widetilde{(0)}, \mathfrak{M}\}$. (Explicitly, in the localization $(k_3)_{\widetilde{\mathfrak{q}}_1}$, the element $(z, 0)$ becomes a unit that kills $0 \times (R/\mathfrak{m})$, so $(k_3)_{\widetilde{\mathfrak{q}}_1} \cong R_{y R} \cong K(z)[y]_{(y)}$ is a discrete valuation ring and $(y, 0)$ is a non-unit non-zero-divisor, giving $\mathrm{fd}_{k_3}(K(z)) = 1$.) By Theorem 2, $k_3$ is \emph{not} flat-derived-invariant. In particular, setting $k = k_3$ over $K = \mathbb{Q}$ disproves the equivalence between flat derived invariance and the nonexistence of finitely generated modules of flat dimension $1$.
+\end{proof}
+
+\subsection{\texorpdfstring{The localized infinite orthogonal polynomial bouquet (Theorem 5(3))}{The localized infinite orthogonal polynomial bouquet (Theorem 5(3))}}
+
+Fix a field $K$. We first construct the unlocalized infinite orthogonal polynomial bouquet $B_K = K[x_i : i \in \mathbb{N}] / (x_i x_j : i \ne j)$ directly in normal form: an element of $B_K$ is a pair $f = (c_0, (p_i)_{i \in \mathbb{N}})$ with constant term $c_0 \in K$ and finitely supported ray sequence $(p_i) \in \bigoplus_{i \in \mathbb{N}} K[T]$, representing $c_0 + \sum_{i \in \mathbb{N}} x_i \, p_i(x_i)$. Addition is coordinatewise, the additive and multiplicative identities are $(0, 0)$ and $(1, 0)$, and multiplication is given by
+
+\[
+(c_0, (p_i)) \cdot (d_0, (q_i)) =
+\bigl(c_0 d_0,\; (c_0 q_i + d_0 p_i + T \, p_i(T) q_i(T))_{i \in \mathbb{N}}\bigr).
+\]
+Writing $x_i^0 = (0, e_i) \in B_K$ (with $1 \in K[T]$ in slot $i$), we have $x_i^0 x_j^0 = 0$ for all $i \ne j$, $(x_i^0)^{d+1} = (0, T^d e_i)$ for all $d \ge 0$, a surjective augmentation ring homomorphism $\mathrm{aug} : B_K \to K$, $(c_0, (p_i)) \mapsto c_0$, with maximal kernel $\mathfrak{m}_0 = \ker(\mathrm{aug}) = \{(0, (p_i))\}$, and for each $i \in \mathbb{N}$ a surjective ray evaluation ring homomorphism $\mathrm{ev}_i : B_K \to K[T]$, $(c_0, (p_j)) \mapsto c_0 + T \, p_i(T)$, satisfying $\mathrm{ev}_i(x_i^0) = T$ and $\mathrm{ev}_i(x_j^0) = 0$ for $j \ne i$. An element $f \in B_K$ vanishes if and only if $\mathrm{ev}_i(f) = 0$ for every $i \in \mathbb{N}$, so $B_K$ is reduced (since $K[T]$ is a domain). Moreover, every element $(0, (p_i)) \in \mathfrak{m}_0$ decomposes uniquely as the finite sum $\sum_{i \in \mathrm{supp}(p)} x_i^0 \, \tilde{p}_i$, and each ray term factors as $(0, p_i(T) e_i) = (x_i^0)^{d+1} u_i$ where $d = \mathrm{ord}_T(p_i)$ and $u_i \in B_K \setminus \mathfrak{m}_0$ has $\mathrm{aug}(u_i) = [T^d] p_i \in K^{\times}$.
+
+Define $k_2 = (B_K)_{\mathfrak{m}_0}$, the localization of $B_K$ at the maximal ideal $\mathfrak{m}_0$, and write $x_i \in k_2$ for the image of $x_i^0$ and $\mathfrak{m} = \mathfrak{m}_0 k_2$ for the unique maximal ideal of the local ring $k_2$. (Localizing at $\mathfrak{m}_0$ is indispensable: in $B_K$, the element $1 - x_0^0$ is a non-unit non-zero-divisor, which becomes a unit in $k_2$.) For each $i \in \mathbb{N}$, $\mathrm{ev}_i$ sends $B_K \setminus \mathfrak{m}_0$ into $K[T] \setminus (T)$ and therefore localizes to a surjective ring homomorphism $\widehat{\mathrm{ev}}_i : k_2 \to K[T]_{(T)}$ sending $x_i$ to $T$ and $x_j$ to $0$ for $j \ne i$.
+
+\begin{lemma}[{Structural properties of $k_2$}]
+For every field $K$, the commutative local ring $(k_2, \mathfrak{m})$ satisfies:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item $k_2$ is reduced, with $x_i x_j = 0$ for $i \ne j$ and $x_i^d \ne 0$ for all $i, d \ge 0$;
+\item $k_2$ is not von Neumann regular ($x_0 \notin (x_0^2)$), is not Noetherian ($\mathfrak{m}$ and $\mathrm{Ann}_{k_2}(x_0)$ are not finitely generated), and possesses a module $k_2[x_0^{-1}]$ of projective dimension $1$;
+\item $\dim(k_2) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Reducedness passes from $B_K$ to its localization $k_2$ (if $(f/s)^n = 0$, some $t \in B_K \setminus \mathfrak{m}_0$ satisfies $t f^n = 0$, hence $(tf)^n = 0$, so $tf = 0$ and $f/s = 0$), and $\widehat{\mathrm{ev}}_i(x_i^d) = T^d \ne 0$ in the discrete valuation ring $K[T]_{(T)}$.
+
+(2) If $x_0 = x_0^2 g$ in $k_2$, applying $\widehat{\mathrm{ev}}_0$ gives $T = T^2 \widehat{\mathrm{ev}}_0(g)$ in $K[T]_{(T)}$, forcing $T$ to be a unit in $K[T]_{(T)}$, a contradiction. If $\mathfrak{m}$ were finitely generated, clearing unit denominators would produce $g_1, \ldots, g_r \in \mathfrak{m}_0$ generating $\mathfrak{m}$ in $k_2$; choosing $N \notin \bigcup_{l=1}^r \mathrm{supp}(g_l)$ and applying $\widehat{\mathrm{ev}}_N$ kills every $g_l$ while sending $x_N \in \mathfrak{m}$ to $T \ne 0$, a contradiction; thus $k_2$ is not Noetherian (and by Theorem 4(2) and Proposition 6.3 below, $k_2$ also fails to have finitely generated principal annihilators). Inverting $x_0$ via the countable free telescope $0 \to \bigoplus_{n \in \mathbb{N}} k_2 \to \bigoplus_{n \in \mathbb{N}} k_2 \to k_2[x_0^{-1}] \to 0$ (where $e_n \mapsto e_n - x_0 e_{n+1}$) produces a nonzero module $M = k_2[x_0^{-1}]$ (since no power $x_0^n$ is zero) with $\mathrm{Hom}_{k_2}(M, k_2) = 0$: for any $\lambda : M \to k_2$ and $z \in M$, every $n \ge 1$ gives $\lambda(z) = x_0^n \lambda(x_0^{-n} z)$, so for $j \ne 0$ we have $\widehat{\mathrm{ev}}_j(\lambda(z)) = 0$ and for $j = 0$ we have $\widehat{\mathrm{ev}}_0(\lambda(z)) \in \bigcap_{n \ge 1} T^n K[T]_{(T)} = 0$, whence $\lambda(z) = 0$ (as an element $f/s \in k_2$ killed by all $\widehat{\mathrm{ev}}_j$ has $f = 0$). Hence $M$ is not projective and $\mathrm{pd}_{k_2}(M) = 1$.
+
+(3) Write $\mathfrak{p}_i = \ker(\widehat{\mathrm{ev}}_i) \in \mathrm{Spec}(k_2)$ (since $k_2 / \mathfrak{p}_i \cong K[T]_{(T)}$ is a domain). Then $\mathfrak{p}_0 \subsetneq \mathfrak{m}$ (as $x_0 \in \mathfrak{m} \setminus \mathfrak{p}_0$), giving $\dim(k_2) \ge 1$. For any prime ideal $\mathfrak{q} \in \mathrm{Spec}(k_2)$, we have $\mathfrak{q} \subseteq \mathfrak{m}$; since $x_i x_j = 0 \in \mathfrak{q}$ for $i \ne j$, either $x_i \in \mathfrak{q}$ for all $i$ (which forces $\mathfrak{m} \subseteq \mathfrak{q}$, hence $\mathfrak{q} = \mathfrak{m}$, as every numerator in $\mathfrak{m}_0$ is a finite sum of multiples of the $x_i$), or there is a unique $i_0 \in \mathbb{N}$ with $x_{i_0} \notin \mathfrak{q}$. In the latter case $x_j \in \mathfrak{q}$ for all $j \ne i_0$, so $\mathfrak{q} \supseteq \mathfrak{p}_{i_0}$ (every element of $\mathfrak{p}_{i_0}$ has numerator supported outside $\{i_0\}$) and $\mathfrak{q} \ne \mathfrak{m}$ corresponds to a non-maximal prime of the one-dimensional domain $K[T]_{(T)}$, forcing $\mathfrak{q} = \mathfrak{p}_{i_0}$. Thus $\mathrm{Spec}(k_2) = \{\mathfrak{p}_i : i \in \mathbb{N}\} \cup \{\mathfrak{m}\}$ has no strict chains of length $2$, and $\dim(k_2) = 1$.
+\end{proof}
+
+Note that $\mathfrak{p}_i = \mathrm{Ann}_{k_2}(x_i) \in \mathrm{Ass}_{k_2}(k_2)$ for every $i \in \mathbb{N}$, whereas the maximal ideal $\mathfrak{m}$ does \emph{not} belong to $\mathrm{Ass}_{k_2}(k_2)$ (any nonzero $f/s \in k_2$ has $\mathrm{ev}_{i_0}(f) \ne 0$ for some $i_0$, and then $x_{i_0} \cdot (f/s) \ne 0$), yet every finitely generated subideal of $\mathfrak{m}$ is annihilated by a fresh variable $x_N$. This makes $\mathrm{FFD}(k_2) = 0$.
+
+\begin{proposition}[{Flat derived invariance of $k_2$}]
+For every field $K$, the ring $k_2$ satisfies $\mathrm{FFD}(k_2) = 0$ and is flat-derived-invariant.
+\end{proposition}
+
+\begin{proof}
+By Theorem 1(4), let $\iota : F_1 \hookrightarrow F_0$ be an injective $k_2$-linear map between flat $k_2$-modules; we show that $M = F_0 / \iota(F_1)$ is flat over $k_2$, for which it suffices to prove that $\iota \otimes_{k_2} \mathrm{id}_{k_2 / I} : F_1 \otimes_{k_2} (k_2 / I) \to F_0 \otimes_{k_2} (k_2 / I)$ is injective for every proper finitely generated ideal $I \subsetneq k_2$ (hence $I \subseteq \mathfrak{m}$). For each finite subset $S \subset \mathbb{N}$, define the finite-ray ideal $I_S = (x_i : i \in S) \subseteq \mathfrak{m}$. Notice that every element of $k_2$ supported on $S$ with zero constant term belongs to $I_S$, and every proper finitely generated ideal $I \subseteq \mathfrak{m}$ is contained in $I_{S_0}$ for some finite $S_0 \subset \mathbb{N}$ (the union of the numerator ray supports of a finite generating set of $I$).
+
+\emph{Step 1: Injectivity for $k_2 / I_S$, for $k_2 / \mathfrak{m}$, and for $\mathfrak{m}$-nilpotent modules.} Let $S \subset \mathbb{N}$ be finite and choose a fresh index $N \in \mathbb{N} \setminus S$ (for instance $N = 1 + \max S$). Under the standard identification $F_1 \otimes_{k_2} (k_2 / I_S) \cong F_1 / I_S F_1$, an element $u$ in the kernel of $\iota \otimes_{k_2} \mathrm{id}_{k_2 / I_S}$ lifts to $v \in F_1$ with $\iota(v) \in I_S F_0$, so $\iota(v) = \sum_{i \in S} x_i y_i$ for some $y_i \in F_0$. Since $x_N x_i = 0$ for all $i \in S$, we obtain $x_N \iota(v) = \sum_{i \in S} (x_N x_i) y_i = 0$, hence $\iota(x_N v) = 0$, and injectivity of $\iota$ yields $x_N v = 0$ in $F_1$. Applying Lazard's equational criterion to the single relation $x_N \cdot v = 0$ in the \emph{flat} $k_2$-module $F_1$ gives elements $w_1, \ldots, w_m \in F_1$ and ring elements $a_1, \ldots, a_m \in \mathrm{Ann}_{k_2}(x_N) = \mathfrak{p}_N$ such that $v = \sum_{l=1}^m a_l w_l$. Let $S' \supseteq S$ be the finite union of $S$ and the numerator ray supports of $a_1, \ldots, a_m$ (so $a_l \in I_{S' \setminus \{N\}}$, and each $a_l$ splits into an $I_S$-part plus a sum $\sum_{j \in S' \setminus S} x_j b_{lj}$). To eliminate the auxiliary rays $j \in S' \setminus S$: pick $j \in S' \setminus S$ (note $j \ne N$ since $a_l \in \mathfrak{p}_N$). Multiplying $\iota(v) = \sum_{i \in S} x_i y_i$ by $x_j$ gives $\iota(x_j v) = 0$, hence $x_j v = 0$, while on $v = v_S + \sum_{q \in S' \setminus S} x_q z_q$ (with $v_S \in I_S F_1$) multiplication by $x_j$ kills $v_S$ and kills $x_q z_q$ for $q \ne j$, leaving $x_j^2 z_j = 0$ in the flat module $F_1$. Applying the equational criterion to $x_j^2 \cdot z_j = 0$ expresses $z_j = \sum_t c_t w'_t$ with $c_t \in \mathrm{Ann}_{k_2}(x_j^2) = \mathfrak{p}_j$, and since $x_j \cdot \mathfrak{p}_j = 0$ (because $c_t$ has zero constant term and zero $j$-th ray, so every ray in $c_t$ is orthogonal to $x_j$), we obtain $x_j z_j = \sum_t (x_j c_t) w'_t = 0$. Summing over every $j \in S' \setminus S$ gives $\sum_{q \in S' \setminus S} x_q z_q = 0$, and therefore $v = v_S \in I_S F_1$, i.e., $u = 0$.
+
+Thus $\iota \otimes_{k_2} \mathrm{id}_{k_2 / I_S}$ is injective for every finite $S \subset \mathbb{N}$. Since $\mathfrak{m} = \bigcup_{S\ \text{finite}} I_S$, if $v \in F_1$ satisfies $\iota(v) \in \mathfrak{m} F_0$, the finite expression for $\iota(v)$ lands in $I_S F_0$ for some finite $S$, whence $v \in I_S F_1 \subseteq \mathfrak{m} F_1$; thus $\iota \otimes_{k_2} \mathrm{id}_{k_2 / \mathfrak{m}}$ is injective. Next, every $k_2$-module $V$ annihilated by $\mathfrak{m}$ is a vector space over the field $k_2 / \mathfrak{m} \cong K$, hence a direct sum of copies of $k_2 / \mathfrak{m}$, so $\iota \otimes_{k_2} \mathrm{id}_V$ is injective (as tensor products commute with direct sums). By induction on $D \ge 0$, for every $k_2$-module $Q$ satisfying $\mathfrak{m}^D Q = 0$, filtering $Q$ by the short exact sequence $0 \to \mathfrak{m} Q \to Q \to Q / \mathfrak{m} Q \to 0$ (where $\mathfrak{m}^{D-1}(\mathfrak{m} Q) = 0$ and $\mathfrak{m}(Q / \mathfrak{m} Q) = 0$) and using flatness of $F_1$ shows that $\iota \otimes_{k_2} \mathrm{id}_Q$ is injective.
+
+\emph{Step 2: Arbitrary proper finitely generated ideals $I \subseteq \mathfrak{m}$.} Let $I = (g_1, \ldots, g_r) \subseteq \mathfrak{m}$. For each $i \in \mathbb{N}$, define the \emph{active ray set} $S = \{i \in \mathbb{N} : \exists g \in I,\ \widehat{\mathrm{ev}}_i(g) \ne 0\}$. Because $S$ is contained in the finite union of the numerator supports of $g_1, \ldots, g_r$, $S$ is finite, and by construction $I \subseteq I_S$. For each $i \in S$, choose $h_i \in I$ with $\widehat{\mathrm{ev}}_i(h_i) \ne 0$. Multiplying $h_i$ by $x_i$ kills all rays $j \ne i$ and keeps $x_i h_i \in I$ pure on ray $i$ with $\widehat{\mathrm{ev}}_i(x_i h_i) = T \, \widehat{\mathrm{ev}}_i(h_i) \ne 0$, which factors in $k_2$ as $x_i^{d_i} u_i$ with $d_i \ge 2$ and $u_i \in k_2^{\times}$; multiplying by $u_i^{-1}$ places $x_i^{d_i} \in I$. Taking $D = 1 + \max_{i \in S} d_i$ gives $x_i^D \in I$ for every $i \in S$.
+
+Now for every $t \in \mathfrak{m}$ and $i \in S$, orthogonality of distinct rays yields $t x_i = a x_i^2$ for some $a \in k_2$, and by induction on $e \ge 0$ every $t \in \mathfrak{m}^e$ satisfies $t x_i \in (x_i^{e+1})$. Setting $e = D$ shows that $\mathfrak{m}^D \cdot x_i \subseteq (x_i^{D+1}) \subseteq I$ for all $i \in S$, and hence $\mathfrak{m}^D \cdot I_S \subseteq I$. Thus the quotient $Q = I_S / I$ satisfies $\mathfrak{m}^D Q = 0$. Finally, applying flatness of $F_1$ to the short exact sequence
+
+\[
+0 \longrightarrow I_S / I \longrightarrow k_2 / I \longrightarrow k_2 / I_S \longrightarrow 0,
+\]
+both $\iota \otimes_{k_2} \mathrm{id}_{I_S / I}$ and $\iota \otimes_{k_2} \mathrm{id}_{k_2 / I_S}$ are injective by Step 1, so $\iota \otimes_{k_2} \mathrm{id}_{k_2 / I}$ is injective. Hence $M$ is flat over $k_2$, and $\mathrm{FFD}(k_2) = 0$.
+\end{proof}
+
+Combining Lemma 6.2 and Proposition 6.3 completes the proof of Theorem 5(3) (\leandecl{exists\_\allowbreak reduced\_\allowbreak dimOne\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant}).
+
+\section{\texorpdfstring{Necessity of Base-Ring Linearity (Theorem 5(4))}{Necessity of Base-Ring Linearity (Theorem 5(4))}}
+
+We finally prove Theorem 5(4), comparing $k$-linear derived equivalence (\leandecl{IsFlatDerivedInvariant k}) with bare triangulated equivalence of module derived categories (\leandecl{IsRingFlat\allowbreak DerivedInvariant k}).
+
+\begin{proof}[{Proof of Theorem 5(4)}]
+Let $K$ be any field, and define $k_4 = K \ltimes K \cong K[t]/(t^2)$, the ring of dual numbers over $K$ with square-zero element $t = (0, 1)$. Since $\dim_K(k_4) = 2 < \infty$, $k_4$ is a commutative local Artinian ring, and hence $k_4$ is flat-derived-invariant by Theorem 2 (\leandecl{isFlat\allowbreak Derived\allowbreak Invariant\_\allowbreak of\_\allowbreak isArtinian\allowbreak Ring}).
+
+Now consider two $k_4$-algebra structures on the same underlying ring $k_4$:
+
+\begin{itemize}[leftmargin=2em]
+\item let $A = k_4$ with the identity algebra map $\mathrm{id}_{k_4} : k_4 \to k_4$;
+\item let $B = k_4$ with the composite ring homomorphism 
+\[
+\sigma : k_4 \longrightarrow k_4, \qquad (a, b) \longmapsto (a, 0),
+\]
+ which preserves $1 = (1, 0)$, addition, and multiplication (since $(a_1, b_1)(a_2, b_2)$ has first coordinate $a_1 a_2$).
+\end{itemize}
+As a $k_4$-module, $A$ is free of rank $1$ and therefore flat over $k_4$. Because $A$ and $B$ have literally the same underlying ring, the identity functor $\mathrm{Id} : \mathsf{D}(A) \xrightarrow{\sim} \mathsf{D}(B)$ is a triangulated equivalence (note that $\mathrm{Id}$ is \emph{not} $k_4$-linear: scalar multiplication by $t = (0, 1)$ acts as multiplication by $t \ne 0$ on $\mathrm{End}_{\mathsf{D}(A)}(A[0]) \cong k_4$ and as $\sigma(t) = 0$ on $\mathrm{End}_{\mathsf{D}(B)}(B[0]) \cong k_4$). Yet $B$ is \emph{not} flat over $k_4$: let $I = (t) = 0 \times K \subset k_4$. Under the inclusion $\iota_I : I \hookrightarrow k_4$, the map $\iota_I \otimes_{k_4} \mathrm{id}_B : I \otimes_{k_4} B \to k_4 \otimes_{k_4} B$ kills $t \otimes 1_B$, because $\iota_I(t) \otimes 1_B = 1_{k_4} \otimes (t \cdot_B 1_B) = 1_{k_4} \otimes \sigma(t) = 0$. However, $t \otimes 1_B \ne 0$ in $I \otimes_{k_4} B$: the map $\beta : I \times B \to K$ defined by $\beta\bigl((0, c), (x, y)\bigr) = c x$ is $k_4$-bilinear, because for any $(a, b) \in k_4$,
+
+\[
+\begin{aligned}
+\beta\bigl((a, b)(0, c), (x, y)\bigr) &= \beta\bigl((0, ac), (x, y)\bigr) = a c x \\
+&= c (ax) = \beta\bigl((0, c), (a, 0)(x, y)\bigr) = \beta\bigl((0, c), (a, b) \cdot_B (x, y)\bigr),
+\end{aligned}
+\]
+and the induced linear map $I \otimes_{k_4} B \to K$ sends $t \otimes 1_B = (0, 1) \otimes (1, 0)$ to $1 \ne 0$ in $K$. Thus $\iota_I \otimes_{k_4} \mathrm{id}_B$ is not injective, $B$ is not $k_4$-flat, and $k_4$ is not ring flat-derived-invariant. (Notice that the same mechanism gives a counterexample in which $\sigma$ fails even to lift to a $k_4$-algebra automorphism after any ring isomorphism $A \cong B$, since $\ker(\mathrm{id}_{k_4}) = 0 \ne (t) = \ker(\sigma)$.)
+
+Finally, let $n \in \mathbb{N}$ and consider $k = \mathbb{Z}/n\mathbb{Z}$. For any two $(\mathbb{Z}/n\mathbb{Z})$-algebras $A$ and $B$ and any additive (in particular, any triangulated) functor $\Phi : \mathsf{D}(A) \to \mathsf{D}(B)$, $\Phi$ is \emph{automatically} $(\mathbb{Z}/n\mathbb{Z})$-linear: every $c \in \mathbb{Z}/n\mathbb{Z}$ is the image of an integer $m \in \mathbb{Z}$ under the canonical quotient ring homomorphism $\mathbb{Z} \twoheadrightarrow \mathbb{Z}/n\mathbb{Z}$, and since the unique ring homomorphism $\mathbb{Z} \to \mathrm{End}_{\mathsf{D}(A)}(X)$ factors through $\mathbb{Z}/n\mathbb{Z} \to A$, scalar multiplication by $c$ on any morphism $f$ equals the $\mathbb{Z}$-action $m \cdot f$, which every additive functor preserves ($\Phi(m \cdot f) = m \cdot \Phi(f)$). Consequently, \leandecl{IsRingFlat\allowbreak DerivedInvariant (ZMod n)} coincides with \leandecl{IsFlatDerivedInvariant (ZMod n)}, and by Theorem 2 (\leandecl{zmod\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff}) both hold if and only if $n \ne 0$.
+\end{proof}
+
+\section{\texorpdfstring{Formalization in Lean 4}{Formalization in Lean 4}}
+
+The entire theory presented in Sections 2--7 has been formalized and mechanically checked in Lean 4 against Mathlib in \leandecl{Mathoverflow338772.lean} (namespace \leandecl{Mathoverflow338772}, universe-polymorphic over \leandecl{Type u}). No external derived Morita theorems, DG-category hypotheses, or custom axioms are assumed: every exported theorem depends solely on the three standard foundational axioms of Lean 4 (\leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}), verified inline via \leandecl{\#guard\_\allowbreak msgs in \#print axioms}. All nineteen public definitions are direct, tactic-free mathematical specifications on Mathlib's \leandecl{DerivedCategory (ModuleCat.\{u\} A)}, \leandecl{Module.Flat}, \leandecl{Module.Finite}, \leandecl{Module.Projective}, \leandecl{IsNoetherianRing}, \leandecl{IsArtinianRing}, \leandecl{IsDomain}, \leandecl{IsReduced}, \leandecl{IsLocalRing}, \leandecl{associatedPrimes}, \leandecl{ringKrullDim}, and \leandecl{ZMod}. Tables 3 and 4 index every public definition and exported theorem with its exact line anchor in \leandecl{Mathoverflow338772.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Public definitions in \leandecl{Mathoverflow338772.lean}.}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{2.65in}@{}}
+\toprule
+Definition & Source anchor & Mathematical meaning \\
+\midrule
+\leandecl{DerivedEquivalent} & \leandecl{Mathoverflow338772.lean\#L52} & $k$-linear triangulated equivalence $\mathsf{D}(A) \simeq \mathsf{D}(B)$ \\
+\leandecl{IsFlatDerivedInvariant} & \leandecl{Mathoverflow338772.lean\#L63} & Flatness preserved by \leandecl{DerivedEquivalent k A B} \\
+\leandecl{IsBoundedCohomology} & \leandecl{Mathoverflow338772.lean\#L68} & Objects of $\mathsf{D}^{\mathrm{b}}(A)$ ($H^n(X) = 0$ for $\lvert n\rvert > N$) \\
+\leandecl{BoundedDerivedEquivalent} & \leandecl{Mathoverflow338772.lean\#L76} & $k$-linear triangulated equivalence $\mathsf{D}^{\mathrm{b}}(A) \simeq \mathsf{D}^{\mathrm{b}}(B)$ \\
+\leandecl{IsBoundedFlat\allowbreak DerivedInvariant} & \leandecl{Mathoverflow338772.lean\#L90} & Flatness preserved by \leandecl{BoundedDerivedEquivalent} \\
+\leandecl{IsTiltingComplex} & \leandecl{Mathoverflow338772.lean\#L98} & Bounded f.g.\ projective tilting complex over $A$ \\
+\leandecl{IsTiltingComplex\allowbreak DerivedInvariant} & \leandecl{Mathoverflow338772.lean\#L116} & Flatness of $\mathrm{End}_{\mathsf{D}(A)}(T^{\bullet})$ over flat $A$ \\
+\leandecl{IsOneTiltingModule} & \leandecl{Mathoverflow338772.lean\#L127} & Classical finitely presented $1$-tilting $A$-module \\
+\leandecl{IsOneTilting\allowbreak DerivedInvariant} & \leandecl{Mathoverflow338772.lean\#L153} & Flatness of $\mathrm{End}_A(T)$ for $1$-tilting $T$ \\
+\leandecl{Is\allowbreak Module\allowbreak Finite\allowbreak Flat\allowbreak Derived\allowbreak Invariant} & \leandecl{Mathoverflow338772.lean\#L162} & Flatness invariance among module-finite algebras \\
+\leandecl{IsRingFlat\allowbreak DerivedInvariant} & \leandecl{Mathoverflow338772.lean\#L169} & Flatness invariance without $k$-linearity \\
+\leandecl{HasFlatDimLE} & \leandecl{Mathoverflow338772.lean\#L181} & Inductive flat dimension $\mathrm{fd}_k(M) \le d$ \\
+\leandecl{HasFiniteFlatDim} & \leandecl{Mathoverflow338772.lean\#L193} & Finiteness of flat dimension $\mathrm{fd}_k(M) < \infty$ \\
+\leandecl{HasFlatDimOne} & \leandecl{Mathoverflow338772.lean\#L199} & Exact flat dimension $\mathrm{fd}_k(M) = 1$ \\
+\leandecl{HasFinitistic\allowbreak FlatDimZero} & \leandecl{Mathoverflow338772.lean\#L210} & Big finitistic flat dimension $\mathrm{FFD}(k) = 0$ \\
+\leandecl{Has\allowbreak Little\allowbreak Finitistic\allowbreak Flat\allowbreak Dim\allowbreak Zero} & \leandecl{Mathoverflow338772.lean\#L215} & Little finitistic flat dimension $\mathrm{fFD}(k) = 0$ \\
+\leandecl{HasProjDimOne} & \leandecl{Mathoverflow338772.lean\#L221} & Exact projective dimension $\mathrm{pd}_k(M) = 1$ \\
+\leandecl{IsVonNeumannRegularRing} & \leandecl{Mathoverflow338772.lean\#L232} & Von Neumann regularity ($\forall a,\ \exists x,\ a = a^2 x$) \\
+\leandecl{Has\allowbreak FG\allowbreak Principal\allowbreak Annihilators} & \leandecl{Mathoverflow338772.lean\#L238} & Principal annihilators $\mathrm{Ann}_k(a)$ finitely generated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in \leandecl{Mathoverflow338772.lean}.}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.22in}l>{\raggedright\arraybackslash}p{2.38in}@{}}
+\toprule
+Exported theorem & Source anchor & Paper result \\
+\midrule
+\leandecl{tilting\allowbreak Complex\_\allowbreak hasFlat\allowbreak DimLE} & \leandecl{Mathoverflow338772.lean\#L2156} & Theorem 1(1): $\mathrm{fd}_k(B) \le b - a$ \\
+\leandecl{derived\allowbreak Equivalent\_\allowbreak exists\_\allowbreak tilting\allowbreak Complex} & \leandecl{Mathoverflow338772.lean\#L3601} & Theorem 1(2): tilting complex extraction \\
+\leandecl{derived\allowbreak Equivalent\_\allowbreak hasFinite\allowbreak FlatDim} & \leandecl{Mathoverflow338772.lean\#L3684} & Theorem 1(2) and Proposition 3.5 \\
+\leandecl{exists\_\allowbreak derived\allowbreak Equivalent\_\allowbreak not\_\allowbreak flat\_\allowbreak of\_\allowbreak hasFlat\allowbreak DimOne} & \leandecl{Mathoverflow338772.lean\#L6575} & Theorem 1(3): triangular $1$-tilting pair \\
+\leandecl{flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak tfae} & \leandecl{Mathoverflow338772.lean\#L6603} & Theorem 1(4): $7$-way \leandecl{List.TFAE} \\
+\leandecl{mathoverflow\_\allowbreak 338772} & \leandecl{Mathoverflow338772.lean\#L6663} & Theorem 1(4): main criterion \\
+\leandecl{noetherian\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff} & \leandecl{Mathoverflow338772.lean\#L6824} & Theorem 2: $\mathrm{Spec}(k) = \mathrm{Ass}(k)$ \\
+\leandecl{isFlat\allowbreak Derived\allowbreak Invariant\_\allowbreak of\_\allowbreak isArtinian\allowbreak Ring} & \leandecl{Mathoverflow338772.lean\#L6940} & Theorem 2: Artinian corollary \\
+\leandecl{zmod\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff} & \leandecl{Mathoverflow338772.lean\#L6951} & Theorem 2: $\mathbb{Z}/n\mathbb{Z}$ iff $n \ne 0$ \\
+\leandecl{noetherian\_\allowbreak module\allowbreak Finite\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff} & \leandecl{Mathoverflow338772.lean\#L7065} & Theorem 3: module-finite \leandecl{List.TFAE} \\
+\leandecl{isUnit\_\allowbreak of\_\allowbreak mem\_\allowbreak nonZero\allowbreak Divisors\_\allowbreak of\_\allowbreak isFlat\allowbreak Derived\allowbreak Invariant} & \leandecl{Mathoverflow338772.lean\#L7115} & Theorem 4(1): total quotient ring \\
+\leandecl{domain\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff\_\allowbreak isField} & \leandecl{Mathoverflow338772.lean\#L7121} & Theorem 4(1): domain iff field \\
+\leandecl{isVonNeumann\allowbreak RegularRing\_\allowbreak iff\_\allowbreak forall\_\allowbreak flat} & \leandecl{Mathoverflow338772.lean\#L7130} & Theorem 4(2): vNR iff all modules flat \\
+\leandecl{reduced\_\allowbreak fg\allowbreak Annihilators\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff} & \leandecl{Mathoverflow338772.lean\#L7204} & Theorem 4(2): reduced f.g.\ annihilators \\
+\leandecl{noetherian\_\allowbreak reduced\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff} & \leandecl{Mathoverflow338772.lean\#L7268} & Theorem 4(2): reduced Noetherian \\
+\leandecl{exists\_\allowbreak noetherian\_\allowbreak dimOne\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant} & \leandecl{Mathoverflow338772.lean\#L7557} & Theorem 5(1): separating ring $k_1$ \\
+\leandecl{exists\_\allowbreak noetherian\_\allowbreak no\_\allowbreak finite\_\allowbreak flat\allowbreak DimOne\_\allowbreak not\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant} & \leandecl{Mathoverflow338772.lean\#L7663} & Theorem 5(2): separating ring $k_3$ \\
+\leandecl{not\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant\_\allowbreak iff\_\allowbreak no\_\allowbreak finite\_\allowbreak flat\allowbreak DimOne} & \leandecl{Mathoverflow338772.lean\#L7736} & Theorem 5(2): disproof of $\mathrm{fFD}(k)=0$ sufficiency \\
+\leandecl{exists\_\allowbreak reduced\_\allowbreak dimOne\_\allowbreak flat\_\allowbreak derived\_\allowbreak invariant} & \leandecl{Mathoverflow338772.lean\#L8320} & Theorem 5(3): separating ring $k_2$ \\
+\leandecl{exists\_\allowbreak artinian\_\allowbreak not\_\allowbreak ring\allowbreak Flat\allowbreak Derived\allowbreak Invariant} & \leandecl{Mathoverflow338772.lean\#L8522} & Theorem 5(4): separating ring $k_4$ \\
+\leandecl{zmod\_\allowbreak ring\allowbreak Flat\allowbreak Derived\allowbreak Invariant\_\allowbreak iff} & \leandecl{Mathoverflow338772.lean\#L8603} & Theorem 5(4): automatic linearity for $\mathbb{Z}/n\mathbb{Z}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\begin{thebibliography}{99}
+
+\bibitem{AB58}
+M. Auslander and D. A. Buchsbaum, Codimension and multiplicity, \emph{Ann. of Math. (2)} \textbf{68} (1958), no.\ 3, 625--657. \url{https://doi.org/10.2307/1970159}
+
+\bibitem{Bas60}
+H. Bass, Finitistic dimension and a homological generalization of semi-primary rings, \emph{Trans. Amer. Math. Soc.} \textbf{95} (1960), no.\ 3, 466--488. \url{https://doi.org/10.1090/S0002-9947-1960-0157984-8}
+
+\bibitem{Bas62}
+H. Bass, Injective dimension in Noetherian rings, \emph{Trans. Amer. Math. Soc.} \textbf{102} (1962), no.\ 1, 18--29. \url{https://doi.org/10.1090/S0002-9947-1962-0138644-8}
+
+\bibitem{Che23}
+X.-W. Chen, Pre-weight structures, pseudo-identities and canonical derived equivalences, preprint, 2023. \url{https://arxiv.org/abs/2311.08044}
+
+\bibitem{Che12}
+Y. Chen, Derived equivalences between matrix subrings and their applications, \emph{J. Algebra} \textbf{370} (2012), 113--132. \url{https://doi.org/10.1016/j.jalgebra.2012.07.024}
+
+\bibitem{Cou12}
+F. Couchot, Finitistic weak dimension of commutative arithmetical rings, \emph{Arab. J. Math.} \textbf{1} (2012), no.\ 1, 63--67. \url{https://doi.org/10.1007/s40065-012-0023-4}
+
+\bibitem{Fox77}
+H.-B. Foxby, Isomorphisms between complexes with applications to the homological theory of modules, \emph{Math. Scand.} \textbf{40} (1977), no.\ 1, 5--19. \url{https://doi.org/10.7146/math.scand.a-11671}
+
+\bibitem{Gla89}
+S. Glaz, \emph{Commutative Coherent Rings}, Lecture Notes in Mathematics, vol.\ 1371, Springer-Verlag, Berlin, 1989. \url{https://doi.org/10.1007/BFb0084570}
+
+\bibitem{Hap88}
+D. Happel, \emph{Triangulated Categories in the Representation Theory of Finite-Dimensional Algebras}, London Mathematical Society Lecture Note Series, vol.\ 119, Cambridge University Press, Cambridge, 1988. \url{https://doi.org/10.1017/CBO9780511629228}
+
+\bibitem{Kel94}
+B. Keller, Deriving DG categories, \emph{Ann. Sci. \'Ec. Norm. Sup\'er. (4)} \textbf{27} (1994), no.\ 1, 63--102. \url{https://doi.org/10.24033/asens.1689}
+
+\bibitem{KZ96}
+S. K\"onig and A. Zimmermann, Tilting hereditary orders, \emph{Comm. Algebra} \textbf{24} (1996), no.\ 6, 1897--1913. \url{https://doi.org/10.1080/00927879608825679}
+
+\bibitem{Laz69}
+D. Lazard, Autour de la platitude, \emph{Bull. Soc. Math. France} \textbf{97} (1969), 81--128. \url{https://doi.org/10.24033/bsmf.1675}
+
+\bibitem{Mar19}
+Mare, When is being flat a derived invariant, MathOverflow question 338772, August 20, 2019 (with comment 847636 by Jeremy Rickard, August 21, 2019). \url{https://mathoverflow.net/questions/338772}
+
+\bibitem{Miy86}
+Y. Miyashita, Tilting modules of finite projective dimension, \emph{Math. Z.} \textbf{193} (1986), no.\ 1, 113--146. \url{https://doi.org/10.1007/BF01163359}
+
+\bibitem{RG71}
+M. Raynaud and L. Gruson, Crit\`eres de platitude et de projectivit\'e. Techniques de ``platification'' d'un module, \emph{Invent. Math.} \textbf{13} (1971), 1--89. \url{https://doi.org/10.1007/BF01390094}
+
+\bibitem{Ric89}
+J. Rickard, Morita theory for derived categories, \emph{J. London Math. Soc. (2)} \textbf{39} (1989), no.\ 3, 436--456. \url{https://doi.org/10.1112/jlms/s2-39.3.436}
+
+\bibitem{Ric91}
+J. Rickard, Derived equivalences as derived functors, \emph{J. London Math. Soc. (2)} \textbf{43} (1991), no.\ 1, 37--48. \url{https://doi.org/10.1112/jlms/s2-43.1.37}
+
+\bibitem{WKX20}
+F. Wang, H. Kim, and T. Xiong, Finitistic weak dimensions of pullbacks, \emph{J. Pure Appl. Algebra} \textbf{224} (2020), no.\ 6, 106274. \url{https://doi.org/10.1016/j.jpaa.2019.106274}
+
+\bibitem{Xi18}
+C. Xi, Derived equivalences of algebras, \emph{Bull. Lond. Math. Soc.} \textbf{50} (2018), no.\ 6, 945--985. \url{https://doi.org/10.1112/blms.12209}
+
+\bibitem{ZX26}
+X. Zhang and W. Xia, Big finitistic dimensions of formal power series rings, preprint, 2026. \url{https://arxiv.org/abs/2610.20060}
+
+\bibitem{Zim14}
+A. Zimmermann, \emph{Representation Theory: A Homological Algebra Point of View}, Algebra and Applications, vol.\ 19, Springer, Cham, 2014. \url{https://doi.org/10.1007/978-3-319-07968-4}
+
+\end{thebibliography}
+
+\end{document}
