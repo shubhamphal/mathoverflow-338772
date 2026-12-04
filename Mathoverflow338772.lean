@@ -937,7 +937,7 @@ private lemma qb9 {A : Type u} [Ring A] [HDC A]
   have _ : IsIso (Q.map s) := by
    have z : Q.map s = (quotientCompQhIso (MCat A)).inv.app _ ≫ Qh.map (quot.map s) ≫
       (quotientCompQhIso (MCat A)).hom.app _ := by
-    exact (Iso.eq_inv_comp _).mpr hn.symm
+    rw [hn, ← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
    rw [z]; exact inferInstance
   rwa [← isIso_Q_map_iff_quasiIso]
  rw [← quot.map_comp, ← quot.map_comp] at z
@@ -6662,13 +6662,13 @@ theorem flat_derived_invariant_tfae (k : Type u) [CommRing k] :
 (`HasFinitisticFlatDimZero k`). -/
 theorem mathoverflow_338772 (k : Type u) [CommRing k] :
     IsFlatDerivedInvariant k ↔ HasFinitisticFlatDimZero k :=
- (flat_derived_invariant_tfae k).out 0 4
+ (flat_derived_invariant_tfae k).out 1 5
 
 private lemma qaI (k : Type u) [CRg k] : FDI k ↔ ∀ (F1 : Type u) [ACG F1] [Module k F1]
     (F0 : Type u) [ACG F0] [Module k F0]
     [Flat k F1] [Flat k F0] (ι : F1 →ₗ[k] F0),
     Injective ι → Flat k (F0 ⧸ range ι) :=
- (flat_derived_invariant_tfae k).out 0 6
+ (flat_derived_invariant_tfae k).out 1 7
 /-! ### Section 4: Noetherian classification, Artinian rings, and `ZMod n` -/
 private lemma qz {R : Type u} [CRg R] {r : R} (hr : r ∈ nonZeroDivisors R) : Injective
   (toSpanSingleton R R r) :=
@@ -7689,10 +7689,10 @@ theorem exists_noetherian_no_finite_flatDimOne_not_flat_derived_invariant (K : T
    rw [Polynomial.height_eq_height_add_one p1 P, hh1]; rfl
   rw [d, IsLocalization.AtPrime.ringKrullDim_eq_height P R, hh2]; rfl
  have y := noetherian_moduleFinite_flat_derived_invariant_iff k₃
- have hmf : IsModuleFiniteFlatDerivedInvariant k₃ := (y.out 1 0).mp t
- have m : HasLittleFinitisticFlatDimZero k₃ := (y.out 1 2).mp t
+ have hmf : IsModuleFiniteFlatDerivedInvariant k₃ := (y.out 2 1).mp t
+ have m : HasLittleFinitisticFlatDimZero k₃ := (y.out 2 3).mp t
  have n : ∀ (M : Type u) [ACG M] [Module k₃ M] [MFn k₃ M], ¬ HasFlatDimOne k₃
-   M := (y.out 1 3).mp t
+   M := (y.out 2 4).mp t
  have g : ¬ FDI k₃ := fun e ↦ by
   let q₀ : Idl (Pol (Pol K)) := RingHom.ker (Polynomial.evalRingHom (0 : Pol K))
   have b : q₀.IsPrime := RingHom.ker_isPrime (Polynomial.evalRingHom (0 : Pol K))
